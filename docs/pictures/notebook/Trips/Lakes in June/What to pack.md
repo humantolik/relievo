@@ -1,0 +1,3 @@
+- [ ] Rain jacket
+- [ ] Torch
+- [ ] Coffee, more than seems reasonable

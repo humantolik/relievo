@@ -1,0 +1,7 @@
+- [>] forwarded
+- [<] scheduled
+- [!] important
+- [?] question
+- [*] star
+- ["] quote
+- [i] information

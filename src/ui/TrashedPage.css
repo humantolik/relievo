@@ -1,0 +1,29 @@
+/* A deleted page under its row in the Trash (TrashedPage.tsx): a quiet box that scrolls. */
+.trashed-page {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  margin: -4px 0 4px;
+}
+
+div.trashed-page {
+  max-height: min(46vh, 420px);
+  padding: 12px 16px;
+  overflow-y: auto;
+  border-radius: var(--radius-small);
+  background: var(--panel);
+}
+
+.trashed-page .changed-page {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.trashed-page .line:first-child .page-line {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.trashed-page .as-written {
+  margin: 0;
+  white-space: pre-wrap;
+}

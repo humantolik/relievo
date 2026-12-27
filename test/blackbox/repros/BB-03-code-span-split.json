@@ -1,0 +1,14 @@
+{
+  "title": "a code span with line breaks stays one code span",
+  "fixed": "2026-12-01, branch roundtrip-edits: was an expected failure (docs/blackbox-report-2026-11-24.md)",
+  "vault": "spec",
+  "obsidian": false,
+  "actions": [
+    {
+      "op": "type",
+      "page": "Spec/CommonMark/Code spans/Example 335.md",
+      "where": "end",
+      "text": "qzrthreex"
+    }
+  ]
+}

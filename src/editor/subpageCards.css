@@ -1,0 +1,236 @@
+/* A subpage's card (subpageCards.ts) is its page in small: its name stands as the
+   page's title does, on what the look puts behind a title, and under it are the
+   page's first lines, small; a page with a cover shows its picture instead. The
+   paragraph with the link is the name; icon, lines and picture are drawn from its
+   data-card-* attributes and --card-* values, so nothing but the name is ever text
+   in the editor.
+
+   The name is one line (a longer one ends in "…"), so what is behind it has one
+   height: 13 px above it, its 22, and the look's room under it. It stays a line of
+   the paragraph: as a block of its own, ↓ needed two presses to leave a card. */
+.milkdown .ProseMirror p.subpage-card {
+  --card-picture: 0px;
+  /* What it takes with so many rows of lines: its edges, 13 px above and below, the
+     name's 22 and the look's room, and 17 for each. */
+  --card-rows: 1;
+  --card-height: calc(50px + var(--card-head-room, 3px) + var(--card-head-after, 0px) + var(--card-rows) * 17px);
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  min-height: var(--card-height);
+  margin: 8px 0;
+  padding: calc(var(--card-picture) + 13px) 16px 0;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background:
+    var(--card-head) 0 var(--card-picture) / 100% calc(35px + var(--card-head-room)) no-repeat,
+    var(--card);
+  box-shadow: var(--card-shadow);
+  color: var(--card-head-ink);
+  font-size: 1em;
+  font-weight: 750;
+  line-height: 22px;
+  letter-spacing: -0.016em;
+  white-space: pre;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* At the page's top level. The room for its lines is there before they are: three beside
+   another card, two in one that has the page's width (subpageCards.ts, ROOM). (The
+   margin is all below and the card 7 px lower than it stands: a margin above would
+   be one with the block's before for one card of a row, and not for the other.) */
+.milkdown .ProseMirror p.subpage-card-top {
+  --card-rows: 2;
+  top: 7px;
+  margin: 0 0 14px;
+}
+
+/* Two in a row while the page is 600 px wide, else one under another: a percentage
+   here is of the page's width, and a difference times 9999 a yes or no. The first
+   floats, and the second is a block of its own beside it: as inline blocks they
+   were one line to WebKit, and the caret went round in them. */
+.milkdown .ProseMirror p.subpage-card-first {
+  --card-rows: 3;
+  float: left;
+  width: max(50% - 7px, min((600px - 100%) * 9999, 100%));
+}
+
+.milkdown .ProseMirror p.subpage-card-second {
+  --card-rows: 3;
+  display: flow-root;
+  margin-left: min(50% + 7px, max(0px, (100% - 600px) * 9999));
+}
+
+/* What comes after a row begins below both. */
+.milkdown .ProseMirror > :not(.subpage-card-second, .ProseMirror-widget, .prosemirror-virtual-cursor) {
+  clear: both;
+}
+
+/* What follows them. A card's margin and the next block's are one, and the card
+   stands 7 px into it: without this, whatever comes after would be too near. A box is
+   as far from them as they are from each other; text, a heading and a divider have the
+   room they have after any block, and the card's 7 px. */
+.milkdown .ProseMirror > p.subpage-card.subpage-card-top + * {
+  margin-top: 21px;
+}
+
+.milkdown .ProseMirror > p.subpage-card.subpage-card-top + :is(p:not(.subpage-card), ul, ol, dl) {
+  margin-top: 18px;
+}
+
+.milkdown .ProseMirror > p.subpage-card.subpage-card-top + :is(h1, h2, h3, h4, h5, h6, hr) {
+  margin-top: calc(var(--room-above) + 14px);
+}
+
+.milkdown .ProseMirror > p.subpage-card.subpage-card-top + p.subpage-card-top {
+  margin-top: 0;
+}
+
+/* The whole card is the link, so its name needn't look like one. */
+.milkdown .ProseMirror p.subpage-card :is(a, .wikilink),
+.milkdown .ProseMirror p.subpage-card :is(a, .wikilink):hover {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+}
+
+.milkdown .ProseMirror p.subpage-card:hover {
+  border-color: var(--accent-fill);
+  box-shadow: var(--card-shadow), 0 0 0 1px var(--accent-fill);
+}
+
+/* The page's own icon before its name: an emoji, or an image (--card-image). A
+   page without one has none here. */
+.milkdown .ProseMirror p.subpage-card.subpage-card-icon {
+  padding-left: 44px;
+}
+
+.milkdown .ProseMirror p.subpage-card.subpage-card-icon::before {
+  content: attr(data-card-icon);
+  position: absolute;
+  top: calc(var(--card-picture) + 13px);
+  left: 14px;
+  width: 22px;
+  height: 22px;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 22px;
+  letter-spacing: 0;
+  text-align: center;
+  background: var(--card-image, none) center / contain no-repeat;
+}
+
+/* The page's first lines, small; in a quote or a block one of them. */
+.milkdown .ProseMirror p.subpage-card::after {
+  content: attr(data-card-line);
+  display: -webkit-box;
+  overflow: hidden;
+  margin: calc(var(--card-head-room) + var(--card-head-after)) 0 13px;
+  font-size: var(--size-small);
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 0;
+  color: var(--muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.milkdown .ProseMirror p.subpage-card.subpage-card-icon::after {
+  margin-left: -28px;
+}
+
+.milkdown .ProseMirror p.subpage-card-top::after {
+  -webkit-line-clamp: 3;
+}
+
+/* A page with a cover (FORMAT `cover`): its picture at the card's top, from edge
+   to edge as on the page, and the name under it. */
+.milkdown .ProseMirror p.subpage-card-top.subpage-card-cover {
+  --card-picture: 92px;
+}
+
+/* It is taller than one with lines, and so is the one beside it. */
+.milkdown .ProseMirror p.subpage-card-top.subpage-card-cover,
+.milkdown .ProseMirror p.subpage-card-first:has(+ .subpage-card-second.subpage-card-cover),
+.milkdown .ProseMirror p.subpage-card-first.subpage-card-cover + p.subpage-card-second {
+  min-height: 136px;
+}
+
+.milkdown .ProseMirror p.subpage-card-top.subpage-card-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  height: var(--card-picture);
+  margin: 0;
+  background: var(--card-cover) 50% var(--card-cover-y, 50%) / cover no-repeat;
+  /* A picture, not a tint: a printer gets it too. */
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* A page with nothing on it: its name alone, in a low card, with what the look puts
+   behind a title down to the card's foot. (One with a cover still shows it.) */
+.milkdown .ProseMirror p.subpage-card.subpage-card-bare {
+  min-height: 0;
+  padding-bottom: 13px;
+  background:
+    var(--card-head) 0 var(--card-picture) / 100% 100% no-repeat,
+    var(--card);
+}
+
+.milkdown .ProseMirror p.subpage-card.subpage-card-bare:not(.subpage-card-cover)::after {
+  content: none;
+}
+
+/* One that leads nowhere, or to more than one page: an outline, and why. */
+.milkdown .ProseMirror p.subpage-card.subpage-card-missing,
+.milkdown .ProseMirror p.subpage-card.subpage-card-ambiguous {
+  min-height: 0;
+  border-style: dashed;
+  border-color: var(--faint);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+}
+
+.milkdown .ProseMirror p.subpage-card:is(.subpage-card-missing, .subpage-card-ambiguous)::after {
+  margin: 0 0 12px;
+}
+
+/* Under a missing card, its buttons: they sit on the card's lower edge. */
+.milkdown .ProseMirror p.subpage-card:has(+ .subpage-card-actions) {
+  margin-bottom: 0;
+  border-bottom: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.milkdown .ProseMirror .subpage-card-actions {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0 16px 14px;
+  border: 1px dashed var(--faint);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+}
+
+.milkdown .ProseMirror .subpage-card-actions button {
+  min-height: 28px;
+  padding: 2px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--button);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--size-ui);
+  cursor: pointer;
+}
+
+.milkdown .ProseMirror .subpage-card-actions button:hover {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}

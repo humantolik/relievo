@@ -1,0 +1,85 @@
+/* What links here (Backlinks.tsx), under the page's text and in its column. */
+.backlinks {
+  margin: 40px var(--page-right) 0 var(--page-left);
+  padding: 0 0 24px;
+  font-size: var(--size-ui);
+}
+
+/* The room under the text is theirs then: a short page still ends in the window. */
+.editor-host:has(+ .backlinks) .milkdown .ProseMirror {
+  padding-bottom: 56px;
+}
+
+.backlinks button {
+  display: block;
+  max-width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.backlinks button:hover {
+  background: var(--hover);
+}
+
+.backlinks .backlinks-summary {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: -5px;
+  padding: 2px 6px 2px 0;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.backlinks p.backlinks-summary {
+  margin: 0;
+}
+
+.backlinks-summary svg {
+  width: 14px;
+  height: 14px;
+}
+
+.backlinks-summary svg.open {
+  transform: rotate(90deg);
+}
+
+.backlinks ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.backlinks li {
+  margin: 0 0 8px -6px;
+}
+
+.backlinks .backlinks-page {
+  font-weight: 600;
+}
+
+.backlinks-icon {
+  margin-right: 6px;
+}
+
+.backlinks-icon img {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  object-fit: cover;
+  vertical-align: text-bottom;
+}
+
+.backlinks :is(.backlinks-line, li p) {
+  color: var(--muted);
+}
+
+.backlinks li p {
+  margin: 0;
+  padding: 3px 6px;
+}

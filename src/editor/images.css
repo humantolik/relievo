@@ -1,0 +1,238 @@
+/* Image width and embed cards (images.ts). Selectors are one step more
+   specific than Crepe's (theme/common/image-block.css). */
+
+/* Air above and below, round corners like everything else on the page, and the
+   caption in small grey under it. */
+.milkdown .milkdown-image-block {
+  margin: 16px 0;
+}
+
+.milkdown div.milkdown-image-block > .image-wrapper img {
+  border-radius: 14px;
+}
+
+.milkdown span.milkdown-image-inline img {
+  border-radius: 4px;
+}
+
+.milkdown .milkdown-image-block .caption-input {
+  margin: 6px auto 0;
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 18px;
+}
+
+/* Whole at every width of the window: Crepe sets a height in pixels when the
+   picture loads, and a window made narrower then cut off its sides. */
+.milkdown div.milkdown-image-block:not([data-image-height]) > .image-wrapper img {
+  height: auto !important;
+}
+
+/* A photo taller than wide, with no width of its own, isn't taller than the window: it
+   filled the text's width, and no more than a part of it could be seen. (On paper a
+   page's height does it.) */
+@media screen {
+  .milkdown div.milkdown-image-block[data-tall]:not([data-image-width], [data-image-height], [data-web]) > .image-wrapper {
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .milkdown div.milkdown-image-block[data-tall]:not([data-image-width], [data-image-height], [data-web]) > .image-wrapper img {
+    width: auto;
+    max-width: 100%;
+    min-height: 0;
+    max-height: max(280px, 100vh - 180px);
+  }
+}
+
+/* A width from the file (`|300`), or one being dragged. */
+.milkdown div.milkdown-image-block[data-image-width] > .image-wrapper {
+  width: var(--relievo-image-width);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.milkdown div.milkdown-image-block[data-image-width] > .image-wrapper img {
+  width: 100%;
+  min-height: 0;
+  /* Crepe sets a height in pixels when the image loads. */
+  height: auto !important;
+}
+
+.milkdown div.milkdown-image-block[data-image-height] > .image-wrapper img {
+  height: var(--relievo-image-height) !important;
+}
+
+.milkdown span.milkdown-image-inline[data-image-width] img.image-inline {
+  width: var(--relievo-image-width);
+  height: auto;
+}
+
+.milkdown span.milkdown-image-inline[data-image-height] img.image-inline {
+  height: var(--relievo-image-height);
+}
+
+/* Resizing is by width: the handle is a bar on the right edge. */
+.milkdown div.milkdown-image-block > .image-wrapper > .image-resize-handle {
+  left: auto;
+  right: 4px;
+  top: 50%;
+  bottom: auto;
+  width: 6px;
+  height: min(80px, 50%);
+  max-width: none;
+  transform: translateY(-50%);
+  cursor: col-resize;
+}
+
+.milkdown div.milkdown-image-block > .image-wrapper > .image-resize-handle:hover {
+  cursor: col-resize;
+}
+
+/* Embeds: a link card, nothing loaded. */
+.milkdown .relievo-embed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--card-line);
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  user-select: none;
+}
+
+.milkdown .relievo-embed-inline {
+  display: inline-flex;
+  margin: 0 2px;
+  padding: 0 8px;
+  gap: 6px;
+  vertical-align: baseline;
+}
+
+.milkdown .relievo-embed.selected {
+  outline: 2px solid var(--accent);
+}
+
+.milkdown .relievo-embed-icon {
+  flex: none;
+}
+
+.milkdown .relievo-embed-title {
+  font-weight: 600;
+}
+
+.milkdown .relievo-embed-open {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.milkdown .relievo-embed-open:hover {
+  text-decoration: underline;
+}
+
+/* A picture from the web (images.ts, imageViewer.ts): a preview at most
+   240 px tall, its proportions kept, with a marker naming its site; a click
+   shows it whole. */
+.milkdown div.milkdown-image-block[data-web] > .image-wrapper img,
+.milkdown span.milkdown-image-inline[data-web] img {
+  max-height: 240px;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+/* A width from the file is the most the preview is wide: the picture is never
+   stretched past its 240 px height, nor drawn in a box wider than itself. */
+.milkdown div.milkdown-image-block[data-web][data-image-width] > .image-wrapper {
+  width: fit-content;
+  max-width: min(var(--relievo-image-width), 100%);
+}
+
+.milkdown div.milkdown-image-block[data-web][data-image-width] > .image-wrapper img {
+  width: auto;
+  max-width: 100%;
+}
+
+.milkdown div.milkdown-image-block[data-web]:not([data-image-width]) > .image-wrapper img {
+  width: auto;
+  /* Crepe sets a height in pixels when the image loads. */
+  height: auto !important;
+  min-height: 0;
+}
+
+.milkdown div.milkdown-image-block[data-web] > .image-wrapper::after,
+.milkdown span.milkdown-image-inline[data-web]::after {
+  content: "↗ " var(--relievo-web-site, "web");
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--over-picture);
+  color: var(--viewer-text);
+  font-size: 11px;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+.milkdown span.milkdown-image-inline[data-web] {
+  position: relative;
+}
+
+.milkdown span.milkdown-image-inline[data-web]::after {
+  content: "↗";
+  left: auto;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 3px;
+}
+
+/* A picture whose file isn't there (images.ts says which): a quiet box in its
+   place, with its name. Its caption stays under it. */
+.milkdown [data-missing-picture] img,
+.milkdown [data-missing-picture] .image-resize-handle,
+.milkdown [data-missing-picture][data-web] > .image-wrapper::after,
+.milkdown span[data-missing-picture][data-web]::after {
+  display: none !important;
+}
+
+.milkdown div[data-missing-picture] > .image-wrapper,
+.milkdown span[data-missing-picture] {
+  border: 1px dashed var(--faint);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: var(--size-ui);
+}
+
+.milkdown div.milkdown-image-block[data-missing-picture] > .image-wrapper {
+  width: 100%;
+  padding: 20px 14px;
+  text-align: center;
+}
+
+.milkdown .ProseMirror div.milkdown-image-block[data-missing-picture] > .image-wrapper::before,
+.milkdown span[data-missing-picture]::before {
+  /* (The wrapper can't read its view's attribute: images.ts gives it this. A
+     selected picture has Crepe's tint here, which would take the words away.) */
+  content: var(--relievo-missing);
+  position: static;
+  background: none;
+  opacity: 1;
+  overflow-wrap: anywhere;
+}
+
+.milkdown span[data-missing-picture] {
+  padding: 1px 6px;
+  border-radius: 4px;
+}

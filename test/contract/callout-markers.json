@@ -1,0 +1,131 @@
+{
+  "about": [
+    "Callout markers (FORMAT \"Callouts\"): the `[!type|meta]±` a callout's header starts with, as the verbatim atom of kind `callout` holds it (src/editor/syntax/callouts.ts). One table, two runners: src/editor/callouts/marker.test.ts runs it against marker.ts, and Phase 4 Part 5 reads the same markers in real Obsidian and compares the quote's attributes there with `attributes`. Change the rules here first, then in marker.ts.",
+    "What Obsidian 1.15.1 does (its Reading view parser, read from the installed bundle, 2026-12-01): a marker is `/^\\[!([^\\]]+)\\]([+\\-]?)/` followed by whitespace or the end of the line; the part before the first `|` (escaped or not) is the type, trimmed, lowercased and with whitespace runs made `-`; everything after the first `|`, as written, is the metadata; the sign is the fold. Whether Obsidian leaves out an empty `data-callout-metadata` or `data-callout-fold` is not checked yet (Part 5).",
+    "`markers`: `source` -> `parsed`, what parseMarker returns: `type` (as Obsidian makes `data-callout`), `typeRaw` (as written), `metaRaw` (everything after the first `|` as written; null without a `|`), `meta` (metaRaw lowercased, which is what the colours compare: `|Blue` is blue), `fold` (`+`, `-` or ``). `attributes`: what the app puts on the callout's quote (attrs.ts): `data-callout` always, `data-callout-metadata` only when metaRaw isn't empty, `data-callout-fold` only with a sign. `set`: setter calls (withFold, withMeta, withType: exactly one of `fold`, `meta`, `type`) and the exact source they give; each changes only its own part, every other byte stays.",
+    "`notMarkers`: sources parseMarker gives null for (Obsidian reads no callout there): an empty `[!]`, a `]` inside, anything before or after the marker.",
+    "`refused`: setter calls that throw, because the value would end, split or escape the marker, or the source isn't a marker."
+  ],
+  "markers": [
+    {
+      "source": "[!CARD|Blue]+",
+      "parsed": { "type": "card", "typeRaw": "CARD", "meta": "blue", "metaRaw": "Blue", "fold": "+" },
+      "attributes": { "data-callout": "card", "data-callout-metadata": "Blue", "data-callout-fold": "+" },
+      "set": [
+        { "fold": "-", "result": "[!CARD|Blue]-" },
+        { "fold": "", "result": "[!CARD|Blue]" },
+        { "meta": "red", "result": "[!CARD|red]+" },
+        { "meta": null, "result": "[!CARD]+" },
+        { "type": "toggle", "result": "[!toggle|Blue]+" }
+      ]
+    },
+    {
+      "source": "[!card|wide]",
+      "parsed": { "type": "card", "typeRaw": "card", "meta": "wide", "metaRaw": "wide", "fold": "" },
+      "attributes": { "data-callout": "card", "data-callout-metadata": "wide" },
+      "set": [
+        { "fold": "+", "result": "[!card|wide]+" },
+        { "meta": "blue", "result": "[!card|blue]" },
+        { "type": "block", "result": "[!block|wide]" }
+      ]
+    },
+    {
+      "source": "[!card|blue|x]",
+      "parsed": { "type": "card", "typeRaw": "card", "meta": "blue|x", "metaRaw": "blue|x", "fold": "" },
+      "attributes": { "data-callout": "card", "data-callout-metadata": "blue|x" },
+      "set": [
+        { "meta": "red", "result": "[!card|red]" },
+        { "fold": "-", "result": "[!card|blue|x]-" },
+        { "type": "block", "result": "[!block|blue|x]" }
+      ]
+    },
+    {
+      "source": "[!card|]",
+      "parsed": { "type": "card", "typeRaw": "card", "meta": "", "metaRaw": "", "fold": "" },
+      "attributes": { "data-callout": "card" },
+      "set": [
+        { "meta": "blue", "result": "[!card|blue]" },
+        { "meta": null, "result": "[!card]" },
+        { "fold": "-", "result": "[!card|]-" }
+      ]
+    },
+    {
+      "source": "[!card\\|blue]",
+      "parsed": { "type": "card\\", "typeRaw": "card\\", "meta": "blue", "metaRaw": "blue", "fold": "" },
+      "attributes": { "data-callout": "card\\", "data-callout-metadata": "blue" },
+      "set": [
+        { "fold": "+", "result": "[!card\\|blue]+" },
+        { "meta": "red", "result": "[!card\\|red]" },
+        { "type": "card", "result": "[!card|blue]" },
+        { "type": "Card\\", "result": "[!Card\\|blue]" }
+      ]
+    },
+    {
+      "source": "[!note]",
+      "parsed": { "type": "note", "typeRaw": "note", "meta": null, "metaRaw": null, "fold": "" },
+      "attributes": { "data-callout": "note" },
+      "set": [
+        { "meta": "blue", "result": "[!note|blue]" },
+        { "meta": "", "result": "[!note|]" },
+        { "meta": null, "result": "[!note]" },
+        { "fold": "-", "result": "[!note]-" },
+        { "type": "card", "result": "[!card]" }
+      ]
+    },
+    {
+      "source": "[!tip]-",
+      "parsed": { "type": "tip", "typeRaw": "tip", "meta": null, "metaRaw": null, "fold": "-" },
+      "attributes": { "data-callout": "tip", "data-callout-fold": "-" },
+      "set": [
+        { "fold": "", "result": "[!tip]" },
+        { "fold": "+", "result": "[!tip]+" },
+        { "meta": "green", "result": "[!tip|green]-" }
+      ]
+    },
+    {
+      "source": "[!xyz]",
+      "parsed": { "type": "xyz", "typeRaw": "xyz", "meta": null, "metaRaw": null, "fold": "" },
+      "attributes": { "data-callout": "xyz" },
+      "set": [{ "type": "card", "result": "[!card]" }]
+    },
+    {
+      "source": "[!toc]+",
+      "parsed": { "type": "toc", "typeRaw": "toc", "meta": null, "metaRaw": null, "fold": "+" },
+      "attributes": { "data-callout": "toc", "data-callout-fold": "+" },
+      "set": [{ "fold": "-", "result": "[!toc]-" }]
+    },
+    {
+      "source": "[!My Type]",
+      "parsed": { "type": "my-type", "typeRaw": "My Type", "meta": null, "metaRaw": null, "fold": "" },
+      "attributes": { "data-callout": "my-type" },
+      "set": [{ "type": "card", "result": "[!card]" }]
+    },
+    {
+      "source": "[! Card |Gray ]-",
+      "parsed": { "type": "card", "typeRaw": " Card ", "meta": "gray ", "metaRaw": "Gray ", "fold": "-" },
+      "attributes": { "data-callout": "card", "data-callout-metadata": "Gray ", "data-callout-fold": "-" },
+      "set": [
+        { "type": "toggle", "result": "[!toggle|Gray ]-" },
+        { "meta": "gray", "result": "[! Card |gray]-" },
+        { "fold": "+", "result": "[! Card |Gray ]+" }
+      ]
+    }
+  ],
+  "notMarkers": ["", "[!]", "[!]+", "[note]", "[!note", "!note]", " [!note]", "[!note] ", "[!note]x", "[!note]++", "[!a]b]", "[!a\nb]", "\\[!note]"],
+  "refused": [
+    { "source": "[!note]", "type": "" },
+    { "source": "[!note]", "type": "  " },
+    { "source": "[!note]", "type": "a]b" },
+    { "source": "[!note]", "type": "a|b" },
+    { "source": "[!note]", "type": "a\nb" },
+    { "source": "[!note]", "type": "a\\" },
+    { "source": "[!note]", "type": "a\\\\\\" },
+    { "source": "[!note]", "meta": "a]b" },
+    { "source": "[!note]", "meta": "a\nb" },
+    { "source": "[!note]", "meta": "blue\\" },
+    { "source": "[!note]", "fold": "*" },
+    { "source": "[!]", "fold": "+" },
+    { "source": "[!note]x", "meta": "blue" },
+    { "source": "note", "type": "card" }
+  ]
+}

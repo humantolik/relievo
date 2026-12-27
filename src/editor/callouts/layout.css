@@ -1,0 +1,483 @@
+/* Part 2 of Phase 4: columns and the photo grid (layout.ts): no box and no
+   motion. Colours and rings are the look's (docs/look.md).
+
+   Loaded before images.css and before Part 1's look, so every rule here names
+   the callout's type and wins over theirs by that. */
+
+/* Columns, a column and a photo grid have no box or bar of their own, only room
+   for a chevron when they can be folded (view.css). */
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"], [data-callout="gallery"]) {
+  box-sizing: border-box;
+  padding: 0 0 0 var(--callout-gutter);
+  overflow-wrap: anywhere;
+}
+
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"], [data-callout="gallery"])::before {
+  content: none;
+}
+
+/* Columns stand side by side while each has at least 110 px and the block as
+   much as a page has in 560 px of editor (the plan), less its margins. Without room
+   for all of them they go in even rows (`--relievo-columns-row`), and then
+   under each other. The block's own width decides, not the window's, so
+   columns in a card or in another column stack by themselves: `100%` here is
+   the block's width, and a difference times 9999 is a yes or no. */
+.milkdown .ProseMirror blockquote.callout[data-callout="columns"] {
+  --gap: 24px;
+  --all: var(--relievo-columns, 1);
+  --row: var(--relievo-columns-row, 1);
+  --column-of-all: calc((100% - (var(--all) - 1) * var(--gap)) / var(--all) - 0.02px);
+  --column-of-row: calc((100% - (var(--row) - 1) * var(--gap)) / var(--row) - 0.02px);
+  --room: calc(560px - var(--page-left, 120px) - var(--page-right, 120px));
+  --room-for-all: max(var(--room), var(--all) * 110px + (var(--all) - 1) * var(--gap));
+  --room-for-row: max(var(--room), var(--row) * 110px + (var(--row) - 1) * var(--gap));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0 var(--gap);
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="columns"] > * {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="columns"] > blockquote.callout[data-callout="col"] {
+  flex-basis: max(
+    var(--column-of-all),
+    min((var(--room-for-all) - 100%) * 9999, var(--column-of-row)),
+    min((var(--room-for-row) - 100%) * 9999, 100%)
+  );
+  margin: 0;
+}
+
+/* Under a heading, columns that start with headings of their own keep apart from it: a
+   column's heading is nearer to what it is over than to the section's. */
+.milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) + blockquote.callout[data-callout="columns"]:has(> .callout[data-callout="col"] > :is(h1, h2, h3, h4, h5, h6)) {
+  margin-top: 18px;
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="col"] > :is(h1, h2, h3, h4, h5, h6) + .milkdown-image-block {
+  margin-top: 8px;
+}
+
+/* A column's text starts at its top, whatever block it starts with (the chrome
+   sits between the header and that block). */
+.milkdown .ProseMirror blockquote.callout[data-callout="col"] > .callout-no-line + .callout-chrome + * {
+  margin-top: 0;
+}
+
+/* A list's lines stand closer than paragraphs (page.css); its first one is still
+   on the line of the text in the next column. */
+.milkdown .ProseMirror blockquote.callout[data-callout="col"] > .callout-no-line + .callout-chrome + :is(ul, ol) {
+  margin-top: 2px;
+}
+
+/* An embed's card (images.css) is as wide as its caption asks for; here it
+   keeps to the column, its own 2 px margins with it. */
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"], [data-callout="gallery"]) .relievo-embed {
+  max-width: calc(100% - 4px);
+}
+
+/* A table in columns or a grid scrolls sideways once its words no longer fit, instead
+   of breaking them letter by letter (tables.css fixes its width to the
+   block's). The table itself scrolls, not the box around it, which holds
+   Crepe's handles. */
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"], [data-callout="gallery"]) .milkdown-table-block table {
+  display: block;
+  overflow-x: auto;
+}
+
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"], [data-callout="gallery"]) .milkdown-table-block tbody {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"], [data-callout="gallery"]) .milkdown-table-block :is(th, td) {
+  padding: 4px 10px;
+  overflow-wrap: break-word;
+}
+
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"], [data-callout="gallery"]) .milkdown-table-block :is(th, td) > p {
+  max-width: 240px;
+}
+
+/* A photo grid: rows of photos, each with its own proportions, equally tall in a
+   row, every row as wide as the page's text. Which stand together and how much of
+   the row each takes comes from layout.ts (`--wide`, `--narrow`, `--shape`), as
+   shares, not pixels: the same rows on the screen and on paper. The grid's own
+   width says which of the two it is (as for columns). The tiles stand in the text's
+   own lines (inline blocks), not in a CSS grid: the caret, a title and text between
+   photos work as in any paragraph. Each tile brings its gap on its right and below;
+   the grid is that much wider, so the last one of a row ends where the page's text
+   does. */
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] {
+  --gap: 8px;
+  margin-right: calc(-1 * var(--gap));
+}
+
+/* What isn't a photo ends where the page's text does. */
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, hr, blockquote, .milkdown-table-block, .milkdown-code-block):not(.layout-photos, .layout-photo) {
+  margin-right: var(--gap);
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] > .layout-photos {
+  padding-bottom: 0;
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  width: max(
+    min((100% - 399.5px) * 9999, var(--wide)),
+    min((400px - 100%) * 9999, var(--narrow)),
+    min((180px - 100%) * 9999, 100% - var(--gap) - 0.02px)
+  );
+  aspect-ratio: var(--shape);
+  /* (Only one tall photo alone has room beside it: it stands in the middle.) */
+  margin: 0 var(--gap) var(--gap) max(0px, min((100% - 180px) * 9999, (100% - var(--gap)) * var(--before, 0)));
+  border-radius: var(--radius);
+  vertical-align: top;
+  background: var(--panel);
+}
+
+/* The picture lies over its tile instead of filling it from inside: with a
+   child of `height: 100%` in a box of `aspect-ratio`, WebKit lays every tile of
+   the page out again at each key press (20 ms for 1,500 photos; 1 ms so). The tile
+   has its proportions, so nothing is cut off; one that is a strip stands in the
+   middle of its own. */
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo img:not(.ProseMirror-separator) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100% !important;
+  min-height: 0;
+  max-height: none;
+  border-radius: var(--radius);
+  object-fit: contain;
+}
+
+/* An image block's tile is its picture; its caption goes under it. The size a
+   drag would write (`|300`) isn't used in a grid, so there is no handle. */
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block {
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: none;
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block > .image-wrapper {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  aspect-ratio: var(--shape);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block > .image-wrapper > .image-resize-handle {
+  display: none;
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block > .caption-input {
+  margin: 4px 0 0;
+  font-size: 0.8125em;
+  text-overflow: ellipsis;
+}
+
+/* A selected photo is outlined, as image blocks are elsewhere
+   (selectedBlocks.css): the next Backspace removes it. */
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo:is(.selected, .ProseMirror-selectednode):not(.milkdown-image-block),
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block.selected > .image-wrapper {
+  outline: 2px solid var(--accent-fill);
+  outline-offset: 2px;
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block.selected {
+  outline: none;
+}
+
+/* A photo that is only a name (`![[…]]`) or a link card (an embed). */
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo:is(.wikilink:not(.milkdown-image-inline), .relievo-embed) {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: none;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  font-size: 0.875em;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.relievo-embed {
+  gap: 4px;
+  padding: 8px;
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.relievo-embed > * {
+  flex: none;
+  max-width: 100%;
+}
+
+/* In a small tile the name gives way, never the link. */
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.relievo-embed > .relievo-embed-title {
+  flex: 0 1 auto;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* A photo that isn't shown says why (images.ts, images.css); in a grid in the
+   middle of a tile like the others. */
+.milkdown .ProseMirror span.layout-photo[data-missing-picture] {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block[data-missing-picture] > .image-wrapper {
+  padding: 0;
+  border: 0;
+}
+
+.milkdown .ProseMirror span.layout-photo[data-missing-picture]::before,
+.milkdown .ProseMirror div.milkdown-image-block.layout-photo[data-missing-picture] > .image-wrapper::before {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 1px dashed var(--faint);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+/* The breaks between photos show nothing; one next to text breaks the line. */
+.milkdown .ProseMirror .layout-photo-break {
+  font-size: 0;
+}
+
+.milkdown .ProseMirror br.layout-photo-break {
+  display: none;
+}
+
+.milkdown .ProseMirror span.layout-line-break {
+  display: block;
+  overflow: hidden;
+  height: 0;
+}
+
+/* The buttons in the chrome of these blocks, the menu's too: small, on a plate of
+   the page's own colour so they can be seen over a photo, and there only while
+   the pointer is over their block or the keyboard is on them. */
+.milkdown .ProseMirror .callout-layout-button,
+.milkdown .ProseMirror .callout-layout-button ~ .callout-menu-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-small);
+  color: var(--muted);
+  background: var(--popup);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.milkdown .ProseMirror .callout:hover > .callout-chrome > .callout-layout-button,
+.milkdown .ProseMirror .callout:hover > .callout-chrome > .callout-layout-button ~ .callout-menu-button,
+.milkdown .ProseMirror .callout-layout-button:focus-visible,
+.milkdown .ProseMirror .callout-layout-button ~ .callout-menu-button:is(:focus-visible, [aria-expanded="true"]) {
+  opacity: 1;
+}
+
+.milkdown .ProseMirror .callout-layout-button:hover,
+.milkdown .ProseMirror .callout-layout-button ~ .callout-menu-button:is(:hover, [aria-expanded="true"]) {
+  color: var(--text);
+  background: linear-gradient(var(--hover), var(--hover)), var(--popup);
+}
+
+.milkdown .ProseMirror .callout-layout-button svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.milkdown .ProseMirror[contenteditable="false"] .callout-layout-button {
+  display: none;
+}
+
+/* Where the chrome of a block with no title row goes, so that it covers no
+   text: a column's in its own upper corner, where its first line leaves room (between
+   two columns it read as the next one's); that of a columns block in the page's margin, past the last column's (or, where the
+   margin has no room for two, `--page-right`, over it: under it is the next
+   column's, as there they mostly stand under each other); a grid's on the last
+   photo of its first row. One that can be folded has a row, and its chrome in it. */
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="gallery"]):not(.is-collapsible) > .callout-header:not([data-callout-title])::before {
+  content: none;
+}
+
+.milkdown .ProseMirror[contenteditable="true"] blockquote.callout[data-callout="col"]:not(.is-collapsible) {
+  --callout-buttons: 20px;
+}
+
+/* (A column that starts with a list: its first item's first line.) */
+.milkdown .ProseMirror[contenteditable="true"] blockquote.callout[data-callout="col"]:not(.is-collapsible) > .callout-no-line + .callout-chrome + :is(ul, ol) > .milkdown-list-item-block:first-child > .list-item > .children > .content-dom > p:first-child::before {
+  content: "";
+  float: right;
+  width: clamp(0px, (100% - 130px) * 999, var(--callout-buttons));
+  height: 1em;
+}
+
+.milkdown .ProseMirror[contenteditable="true"] blockquote.callout[data-callout="columns"].is-collapsible {
+  --callout-buttons: 54px;
+}
+
+.milkdown .ProseMirror[contenteditable="true"] blockquote.callout[data-callout="gallery"].is-collapsible {
+  --callout-buttons: calc(54px + var(--gap));
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"].is-collapsible > .callout-chrome {
+  right: var(--gap);
+}
+
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"], [data-callout="gallery"]):not(.is-collapsible) {
+  position: relative;
+}
+
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"], [data-callout="gallery"]):not(.is-collapsible) > .callout-chrome {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  right: auto;
+  left: calc(100% + 3px);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: auto;
+  height: auto;
+}
+
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"]):not(.is-collapsible) > .callout-chrome > button {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"]):not(.is-collapsible) > .callout-chrome > button svg {
+  width: 12px;
+  height: 12px;
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="col"]:not(.is-collapsible) > .callout-chrome {
+  top: 5px;
+  right: 0;
+  left: auto;
+}
+
+/* Which column its button means. */
+.milkdown .ProseMirror blockquote.callout[data-callout="col"]:has(> .callout-chrome > .callout-delete-column:is(:hover, :focus-visible)) {
+  outline: 1.5px solid var(--faint);
+  outline-offset: 5px;
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="columns"]:not(.is-collapsible) > .callout-chrome {
+  --beside: var(--page-right, 120px);
+  top: calc(6px - clamp(0px, (48px - var(--beside)) * 99, 44px));
+  left: calc(100% + clamp(3px, var(--beside) - 22px, 26px));
+}
+
+.milkdown .ProseMirror blockquote.callout[data-callout="gallery"]:not(.is-collapsible) > .callout-chrome {
+  top: 10px;
+  right: calc(var(--gap) + 6px);
+  left: auto;
+  flex-direction: row;
+}
+
+/* Of two blocks whose buttons meet, those of the one the pointer is in. */
+.milkdown .ProseMirror blockquote.callout:is([data-callout="columns"], [data-callout="col"]):not(.is-collapsible):hover > .callout-chrome {
+  z-index: 2;
+}
+
+/* Where a dragged photo lands: a bar between two photos, as the line between two
+   blocks (page.css). */
+.milkdown .photo-drop-mark {
+  position: fixed;
+  z-index: 3;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--accent-fill);
+  pointer-events: none;
+}
+
+/* The options of the photo under the pointer (photoDrag.ts), on a plate like the grid's own buttons. */
+.milkdown .photo-options {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  color: var(--muted);
+  background: var(--popup);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+}
+
+.milkdown .photo-options:is(:hover, [aria-expanded="true"]) {
+  color: var(--text);
+  background: linear-gradient(var(--hover), var(--hover)), var(--popup);
+}
+
+.milkdown .photo-options svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.milkdown .photo-drop-mark[hidden],
+.milkdown .photo-options[hidden] {
+  display: none;
+}
+
+/* The caret beside a photo, as tall as a letter: WebKit's own is as tall as the photo. */
+.milkdown .ProseMirror.virtual-cursor-enabled.caret-by-photo {
+  caret-color: transparent;
+}
+
+.milkdown .ProseMirror-focused .layout-photo:is(.caret-after, .caret-before)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 1.5px;
+  height: 1.25em;
+  background: var(--text);
+}
+
+.milkdown .ProseMirror-focused .layout-photo.caret-after::after {
+  right: -5px;
+}
+
+.milkdown .ProseMirror-focused .layout-photo.caret-before::after {
+  left: -5px;
+}

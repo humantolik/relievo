@@ -1,0 +1,2378 @@
+{
+  "about": [
+    "Earlier versions of pages (docs/history.md, src-tauri/src/history.rs): more cases of fs-contract.json, in its format, read by the same two runners (its \"about\" says how).",
+    "Ops: save_keeping (write_page with `first`, the first save of a sitting), keep_text (a text the page doesn't hold any more; `why` in the app's words for it, `by` who changed it, or whose proposal was accepted), keep_version (the text it holds), page_history, read_version, follow_page (a rename made outside), clean_history. `now`, here and on the page operations: the moment, as a version's name has it; the runners set the clock to it."
+  ],
+  "cases": [
+    {
+      "name": "history: the first save of a sitting keeps the version it replaces, a plain file at the page's path",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before editing.md": "old\n"
+      }
+    },
+    {
+      "name": "history: a page at the top, its frontmatter, byte-order mark and line ends kept to the byte",
+      "op": "save_keeping",
+      "args": {
+        "path": "Home.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "﻿---\r\nicon: x\r\n---\r\nold"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Home.md": "﻿---\r\nicon: x\r\n---\r\nold"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Home.md": "new\n",
+        ".notebook-app/history/Home.md/2026-12-22 14.05.12 +0200 before editing.md": "﻿---\r\nicon: x\r\n---\r\nold"
+      }
+    },
+    {
+      "name": "history: while the person goes on writing, none within 15 minutes of the last",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": false,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 13.50.13 +0200 before editing.md": "older\n"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 13.50.13 +0200 before editing.md": "older\n"
+      }
+    },
+    {
+      "name": "history: while the person goes on writing, one once the last is 15 minutes old",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": false,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 13.50.12 +0200 before editing.md": "older\n"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 13.50.12 +0200 before editing.md": "older\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 while editing.md": "old\n"
+      }
+    },
+    {
+      "name": "history: the 15 minutes are counted in time, whatever zone each name is in",
+      "note": "07.00 -0500 is 14.00 +0200: five minutes ago.",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": false,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 07.00.00 -0500 before editing.md": "older\n"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 07.00.00 -0500 before editing.md": "older\n"
+      }
+    },
+    {
+      "name": "history: a last version from the future (the clock was set back) doesn't stop the next ones",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": false,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-23 14.05.12 +0200 before editing.md": "older\n"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-23 14.05.12 +0200 before editing.md": "older\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 while editing.md": "old\n"
+      }
+    },
+    {
+      "name": "history: a page without versions gets one while the person writes once it is 15 minutes old",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": false,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": {
+          "text": "old\n",
+          "born": 1797940212
+        }
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 while editing.md": "old\n"
+      }
+    },
+    {
+      "name": "history: the first words of a new page aren't kept",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": false,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": {
+          "text": "old\n",
+          "born": 1797940272
+        }
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n"
+      }
+    },
+    {
+      "name": "history: an empty page has nothing to come back to",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": ""
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": ""
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n"
+      }
+    },
+    {
+      "name": "history: a save refused for a change outside keeps nothing",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "known\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n"
+      },
+      "error": {
+        "kind": "conflict",
+        "deleted": false
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: Keep mine keeps the version it replaces, in .trash/ and here",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "known\n"
+        },
+        "keepMine": true,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        },
+        "trashed": ".trash/2026-12-22 14.05.12 outside version/Projects/Brief.md"
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".trash/2026-12-22 14.05.12 outside version/Projects/Brief.md": "old\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before your version took its place.md": "old\n"
+      }
+    },
+    {
+      "name": "history: the page is saved when no version can be written, and the answer says why",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n",
+        ".notebook-app": "a file\n"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        },
+        "historyFailed": {
+          "$any": "string"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app": "a file\n"
+      }
+    },
+    {
+      "name": "history: the page is saved when the folder for versions can't take one",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n",
+        ".notebook-app/history/Projects/Brief.md": {
+          "dir": true,
+          "mode": "0500"
+        }
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        },
+        "historyFailed": {
+          "$any": "string"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app/history/Projects/Brief.md": {
+          "dir": true
+        }
+      }
+    },
+    {
+      "name": "history: nothing is written through a folder for versions that leads outside",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n",
+        ".notebook-app/history": {
+          "symlink": "../../outside"
+        }
+      },
+      "outside": {
+        "theirs.txt": "theirs"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        },
+        "historyFailed": {
+          "$any": "string"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app/history": {
+          "symlink": "../../outside"
+        }
+      }
+    },
+    {
+      "name": "history: in a notebook of a newer format nothing is saved or kept",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n",
+        ".notebook-app/format.json": "{\"format\": \"99.0\"}\n"
+      },
+      "error": {
+        "kind": "readOnly",
+        "format": "99.0"
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a text that is the newest version already isn't kept again by a save",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "old\n"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "old\n"
+      }
+    },
+    {
+      "name": "history: a text an older version has isn't kept twice: its file takes the new moment",
+      "note": "Were it only skipped, cleaning by age would take the one file that has the text.",
+      "op": "save_keeping",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "new\n",
+        "expectedHash": {
+          "$hash": "old\n"
+        },
+        "keepMine": false,
+        "stamp": "2026-12-22 14.05.12",
+        "first": true,
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "old\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before it was changed outside.md": "old\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "between\n"
+      },
+      "result": {
+        "hash": {
+          "$hash": "new\n"
+        }
+      },
+      "after": {
+        "Projects/Brief.md": "new\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "between\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before editing.md": "old\n"
+      }
+    },
+    {
+      "name": "history: the newest version takes the moment another program changed the page",
+      "op": "keep_text",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "old\n",
+        "why": "outside",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "theirs\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "old\n"
+      },
+      "result": null,
+      "after": {
+        "Projects/Brief.md": "theirs\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before it was changed outside.md": "old\n"
+      }
+    },
+    {
+      "name": "history: two texts of one length are two texts",
+      "op": "keep_text",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "old\n",
+        "why": "outside",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "theirs\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "odd\n"
+      },
+      "result": null,
+      "after": {
+        "Projects/Brief.md": "theirs\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "odd\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before it was changed outside.md": "old\n"
+      }
+    },
+    {
+      "name": "history: the page as it is when the person leaves it",
+      "op": "keep_version",
+      "args": {
+        "path": "Projects/Brief.md",
+        "why": "left",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "last\n"
+      },
+      "result": null,
+      "after": {
+        "Projects/Brief.md": "last\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 after editing.md": "last\n"
+      }
+    },
+    {
+      "name": "history: the program that changed a page is named when the app was told",
+      "op": "keep_text",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "old\n",
+        "why": "outside",
+        "by": "Claude Code",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "theirs\n"
+      },
+      "result": null,
+      "after": {
+        "Projects/Brief.md": "theirs\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before Claude Code changed it.md": "old\n"
+      }
+    },
+    {
+      "name": "history: a program's name is made fit for a file name",
+      "op": "keep_text",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "old\n",
+        "why": "outside",
+        "by": {
+          "$text": [
+            "../a:b\n",
+            [
+              "x",
+              300
+            ]
+          ]
+        },
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "theirs\n"
+      },
+      "result": null,
+      "after": {
+        "Projects/Brief.md": "theirs\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before .. a b xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx changed it.md": "old\n"
+      }
+    },
+    {
+      "name": "history: a program's name in letters of four bytes leaves room for the rest of the file's name",
+      "note": "A file's name holds 255 bytes.",
+      "op": "keep_text",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "old\n",
+        "why": "outside",
+        "by": {
+          "$text": [
+            [
+              "🦊",
+              80
+            ]
+          ]
+        },
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "theirs\n"
+      },
+      "result": null,
+      "after": {
+        "Projects/Brief.md": "theirs\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before 🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊🦊 changed it.md": "old\n"
+      }
+    },
+    {
+      "name": "history: characters of a program's name that nobody sees, or that turn text around, are left out",
+      "op": "keep_text",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "old\n",
+        "why": "outside",
+        "by": "Cl\u202eau\u200bde\u2066 x",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "theirs\n"
+      },
+      "result": null,
+      "after": {
+        "Projects/Brief.md": "theirs\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before Cl au de x changed it.md": "old\n"
+      }
+    },
+    {
+      "name": "history: a change an agent proposed and the person accepted",
+      "op": "keep_text",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "old\n",
+        "why": "accepted",
+        "by": "claude-code",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "theirs\n"
+      },
+      "result": null,
+      "after": {
+        "Projects/Brief.md": "theirs\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before claude-code changed it.md": "old\n"
+      }
+    },
+    {
+      "name": "history: an agent without a name that shows",
+      "op": "keep_text",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "old\n",
+        "why": "accepted",
+        "by": "\u200b\u202e",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "theirs\n"
+      },
+      "result": null,
+      "after": {
+        "Projects/Brief.md": "theirs\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 before an agent changed it.md": "old\n"
+      }
+    },
+    {
+      "name": "history: two versions of one second are two files, in their order",
+      "op": "keep_text",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "old\n",
+        "why": "first",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "x\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 while editing.md": "one\n"
+      },
+      "result": null,
+      "after": {
+        "Projects/Brief.md": "x\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.12 +0200 while editing.md": "one\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-22 14.05.13 +0200 before editing.md": "old\n"
+      }
+    },
+    {
+      "name": "history: a name that is taken is never written over",
+      "op": "move_pages",
+      "args": {
+        "moves": [
+          {
+            "from": "A.md",
+            "to": "B.md"
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "A.md": "p\n",
+        ".notebook-app/history/A.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/B.md/2026-12-20 09.00.00 +0200 before editing.md": "b\n",
+        ".notebook-app/history/B.md/2026-12-20 09.00.00 +0200 before editing (2).md": "b2\n"
+      },
+      "result": [],
+      "after": {
+        "B.md": "p\n",
+        ".notebook-app/history/B.md/2026-12-20 09.00.00 +0200 before editing.md": "b\n",
+        ".notebook-app/history/B.md/2026-12-20 09.00.00 +0200 before editing (2).md": "b2\n",
+        ".notebook-app/history/B.md/2026-12-20 09.00.00 +0200 before editing (3).md": "a\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "moves": [
+              [
+                "A.md",
+                "B.md"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "history: a page that is a link out of the notebook, a hidden one or no page has no versions",
+      "op": "keep_text",
+      "args": {
+        "path": "Out.md",
+        "text": "old\n",
+        "why": "first",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "each": [
+        {
+          "path": "Out.md"
+        },
+        {
+          "path": "Folder/Out/theirs.md"
+        },
+        {
+          "path": ".trash/x.md"
+        },
+        {
+          "path": ".notebook-root.md"
+        },
+        {
+          "path": "../outside/theirs.md"
+        },
+        {
+          "path": "photo.png"
+        }
+      ],
+      "before": {
+        "Out.md": {
+          "symlink": "../outside/theirs.md"
+        },
+        "Folder/Out": {
+          "symlink": "../../outside"
+        }
+      },
+      "outside": {
+        "theirs.md": "theirs\n"
+      },
+      "error": {
+        "kind": "invalidPath"
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a page in a folder .notebookignore names gets no version, and those from before stay as they are",
+      "op": "keep_text",
+      "args": {
+        "path": "Private/Diary.md",
+        "text": "old\n",
+        "why": "left",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        ".notebookignore": "Private/\n",
+        "Private/Diary.md": "now\n",
+        ".notebook-app/history/Private/Diary.md/2026-12-20 09.00.00 +0200 before editing.md": "older\n"
+      },
+      "error": {
+        "kind": "ignored"
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: nor are its versions shown",
+      "op": "page_history",
+      "args": {
+        "path": "Private/Diary.md"
+      },
+      "before": {
+        ".notebookignore": "Private/\n",
+        "Private/Diary.md": "now\n",
+        ".notebook-app/history/Private/Diary.md/2026-12-20 09.00.00 +0200 before editing.md": "older\n"
+      },
+      "error": {
+        "kind": "ignored"
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a notebook of a newer format gets no version",
+      "op": "keep_text",
+      "args": {
+        "path": "Projects/Brief.md",
+        "text": "old\n",
+        "why": "first",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "x\n",
+        ".notebook-app/format.json": "{\"format\": \"99.0\"}\n"
+      },
+      "error": {
+        "kind": "readOnly"
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: the versions of a page, the newest first by time, and no other file",
+      "op": "page_history",
+      "args": {
+        "path": "Projects/Brief.md"
+      },
+      "before": {
+        "Projects/Brief.md": "now\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "b\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 16.30.00 -0500 before Claude Code changed it.md": "c\n",
+        ".notebook-app/history/Projects/Brief.md/notes.md": "mine\n",
+        ".notebook-app/history/Projects/Brief.md/2026-13-45 99.00.00 +0200 x.md": "no date\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 link.md": {
+          "symlink": "notes.md"
+        },
+        ".notebook-app/history/Projects/Brief.md/Sub.md/2026-12-20 09.00.00 +0200 before editing.md": "another page's\n",
+        ".notebook-app/history/Projects/Other.md/2026-12-20 09.00.00 +0200 before editing.md": "another page's\n"
+      },
+      "result": {
+        "versions": [
+          {
+            "id": "2026-12-21 16.30.00 -0500 before Claude Code changed it.md",
+            "at": 1797888600000,
+            "why": "before Claude Code changed it"
+          },
+          {
+            "id": "2026-12-21 18.00.00 +0200 after editing.md",
+            "at": 1797868800000,
+            "why": "after editing"
+          },
+          {
+            "id": "2026-12-20 09.00.00 +0200 before editing.md",
+            "at": 1797750000000,
+            "why": "before editing"
+          }
+        ],
+        "moves": []
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a number a name got so as not to replace another isn't part of why",
+      "note": "iCloud Drive names a second copy `… 2.md`.",
+      "op": "page_history",
+      "args": {
+        "path": "Projects/Brief.md"
+      },
+      "before": {
+        "Projects/Brief.md": "now\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.01 +0200 before editing (2).md": "b\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.02 +0200 before editing 2.md": "c\n"
+      },
+      "result": {
+        "versions": [
+          {
+            "id": "2026-12-20 09.00.02 +0200 before editing 2.md",
+            "at": 1797750002000,
+            "why": "before editing"
+          },
+          {
+            "id": "2026-12-20 09.00.01 +0200 before editing (2).md",
+            "at": 1797750001000,
+            "why": "before editing"
+          },
+          {
+            "id": "2026-12-20 09.00.00 +0200 before editing.md",
+            "at": 1797750000000,
+            "why": "before editing"
+          }
+        ],
+        "moves": []
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a version that is what the page holds now says so",
+      "op": "page_history",
+      "args": {
+        "path": "Projects/Brief.md"
+      },
+      "before": {
+        "Projects/Brief.md": "b\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "b\n"
+      },
+      "result": {
+        "versions": [
+          {
+            "id": "2026-12-21 18.00.00 +0200 after editing.md",
+            "at": 1797868800000,
+            "why": "after editing",
+            "same": true
+          },
+          {
+            "id": "2026-12-20 09.00.00 +0200 before editing.md",
+            "at": 1797750000000,
+            "why": "before editing"
+          }
+        ],
+        "moves": []
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a page without versions, looked at, gets no folder",
+      "op": "page_history",
+      "args": {
+        "path": "Projects/Brief.md"
+      },
+      "before": {
+        "Projects/Brief.md": "now\n"
+      },
+      "result": {
+        "versions": [],
+        "moves": []
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: with the versions come the moves made since the oldest of them",
+      "op": "page_history",
+      "args": {
+        "path": "Projects/Brief.md"
+      },
+      "before": {
+        "Projects/Brief.md": "now\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "b\n",
+        ".notebook-app/history/2026-12-21 17.59.59 +0200 moves.json": "{\"moves\":[[\"X.md\",\"Y.md\"]]}\n",
+        ".notebook-app/history/2026-12-21 18.00.00 +0200 moves.json": "{\"moves\":[[\"Work/Brief.md\",\"Projects/Brief.md\"],[\"Work/Brief\",\"Projects/Brief\"]]}\n",
+        ".notebook-app/history/2026-12-22 10.00.00 +0200 moves.json": "{\"moves\":[[\"Y.md\",\"Z.md\"]]}\n",
+        ".notebook-app/history/2026-12-22 11.00.00 +0200 moves.json": "not json"
+      },
+      "result": {
+        "versions": [
+          {
+            "id": "2026-12-21 18.00.00 +0200 after editing.md",
+            "at": 1797868800000,
+            "why": "after editing"
+          }
+        ],
+        "moves": [
+          {
+            "at": 1797868800000,
+            "moves": [
+              [
+                "Work/Brief.md",
+                "Projects/Brief.md"
+              ],
+              [
+                "Work/Brief",
+                "Projects/Brief"
+              ]
+            ]
+          },
+          {
+            "at": 1797926400000,
+            "moves": [
+              [
+                "Y.md",
+                "Z.md"
+              ]
+            ]
+          }
+        ]
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: that a page was made as a copy is a move from the original's place, for it and what is under it",
+      "note": "By the name it had then: the copy was renamed since.",
+      "op": "page_history",
+      "each": [
+        {
+          "path": "Work/Letter/Sub.md"
+        }
+      ],
+      "args": {},
+      "before": {
+        "Work/Letter/Sub.md": "now\n",
+        ".notebook-app/history/Work/Letter/Sub.md/2026-12-20 09.00.00 +0200 after editing.md": "b\n",
+        ".notebook-app/history/2026-12-21 10.00.00 +0200 moves.json": "{\"moves\":[[\"Projects\",\"Work\"]]}\n",
+        ".notebook-app/history/2026-12-21 18.00.00 +0200 moves.json": "{\"copies\": [[\"Work/Brief.md\", \"Work/Brief copy.md\"], [\"Work/Brief\", \"Work/Brief copy\"]]}\n",
+        ".notebook-app/history/2026-12-22 10.00.00 +0200 moves.json": "{\"moves\":[[\"Work/Brief copy\",\"Work/Letter\"],[\"Work/Brief copy.md\",\"Work/Letter.md\"]]}\n"
+      },
+      "result": {
+        "versions": [
+          {
+            "id": "2026-12-20 09.00.00 +0200 after editing.md",
+            "at": 1797750000000,
+            "why": "after editing"
+          }
+        ],
+        "moves": [
+          {
+            "at": 1797840000000,
+            "moves": [
+              [
+                "Projects",
+                "Work"
+              ]
+            ]
+          },
+          {
+            "at": 1797868800000,
+            "moves": [
+              [
+                "Work/Brief.md",
+                "Work/Brief copy.md"
+              ],
+              [
+                "Work/Brief",
+                "Work/Brief copy"
+              ]
+            ]
+          },
+          {
+            "at": 1797926400000,
+            "moves": [
+              [
+                "Work/Brief copy",
+                "Work/Letter"
+              ],
+              [
+                "Work/Brief copy.md",
+                "Work/Letter.md"
+              ]
+            ]
+          }
+        ]
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: that another page was copied is nothing to a page's versions, the original's own too",
+      "op": "page_history",
+      "args": {
+        "path": "Work/Brief.md"
+      },
+      "before": {
+        "Work/Brief.md": "now\n",
+        ".notebook-app/history/Work/Brief.md/2026-12-20 09.00.00 +0200 after editing.md": "b\n",
+        ".notebook-app/history/2026-12-21 10.00.00 +0200 moves.json": "{\"moves\":[[\"Projects\",\"Work\"]]}\n",
+        ".notebook-app/history/2026-12-21 18.00.00 +0200 moves.json": "{\"copies\": [[\"Work/Brief.md\", \"Work/Brief copy.md\"], [\"Work/Brief\", \"Work/Brief copy\"]]}\n",
+        ".notebook-app/history/2026-12-22 10.00.00 +0200 moves.json": "{\"moves\":[[\"Work/Brief copy\",\"Work/Letter\"],[\"Work/Brief copy.md\",\"Work/Letter.md\"]]}\n"
+      },
+      "result": {
+        "versions": [
+          {
+            "id": "2026-12-20 09.00.00 +0200 after editing.md",
+            "at": 1797750000000,
+            "why": "after editing"
+          }
+        ],
+        "moves": [
+          {
+            "at": 1797840000000,
+            "moves": [
+              [
+                "Projects",
+                "Work"
+              ]
+            ]
+          },
+          {
+            "at": 1797926400000,
+            "moves": [
+              [
+                "Work/Brief copy",
+                "Work/Letter"
+              ],
+              [
+                "Work/Brief copy.md",
+                "Work/Letter.md"
+              ]
+            ]
+          }
+        ]
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: the versions of a page that is gone are still there",
+      "op": "page_history",
+      "args": {
+        "path": "Projects/Brief.md"
+      },
+      "before": {
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        "Home.md": "x"
+      },
+      "result": {
+        "versions": [
+          {
+            "id": "2026-12-20 09.00.00 +0200 before editing.md",
+            "at": 1797750000000,
+            "why": "before editing"
+          }
+        ],
+        "moves": []
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a version's exact text",
+      "op": "read_version",
+      "args": {
+        "path": "Projects/Brief.md",
+        "id": "2026-12-20 09.00.00 +0200 before editing.md"
+      },
+      "before": {
+        "Projects/Brief.md": "now\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "﻿a\r\nb"
+      },
+      "result": {
+        "text": "﻿a\r\nb",
+        "hash": {
+          "$hash": "﻿a\r\nb"
+        }
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: only a version is read as one",
+      "op": "read_version",
+      "args": {
+        "path": "Projects/Brief.md",
+        "id": "2026-12-20 09.00.00 +0200 before editing.md"
+      },
+      "each": [
+        {
+          "id": "2026-12-20 09.00.00 +0200 before editing.md"
+        },
+        {
+          "id": "notes.md"
+        },
+        {
+          "id": "../Other.md/2026-12-20 09.00.00 +0200 before editing.md"
+        },
+        {
+          "id": ""
+        },
+        {
+          "id": "2026-12-20 09.00.00 +0200 before editing.md/x"
+        }
+      ],
+      "before": {
+        "Projects/Brief.md": "now\n",
+        "Secret.md": "s\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": {
+          "symlink": "../../../../../Secret.md"
+        },
+        ".notebook-app/history/Projects/Brief.md/notes.md": "mine\n"
+      },
+      "error": {
+        "kind": "invalidPath"
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a version that is gone",
+      "op": "read_version",
+      "args": {
+        "path": "Projects/Brief.md",
+        "id": "2026-12-20 09.00.00 +0200 before editing.md"
+      },
+      "before": {
+        "Projects/Brief.md": "now\n"
+      },
+      "error": {
+        "kind": "notFound"
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a rename takes the versions of the page and of all under it along, and is written down",
+      "op": "move_pages",
+      "args": {
+        "moves": [
+          {
+            "from": "Projects/Brief.md",
+            "to": "Projects/Letter.md"
+          },
+          {
+            "from": "Projects/Brief",
+            "to": "Projects/Letter"
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "b\n",
+        "Projects/Brief/Sub.md": "s\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Projects/Brief/Sub.md/2026-12-20 09.00.00 +0200 before editing.md": "sa\n",
+        ".notebook-app/history/Home.md/2026-12-20 09.00.00 +0200 before editing.md": "h\n"
+      },
+      "result": [],
+      "after": {
+        "Projects/Letter.md": "b\n",
+        "Projects/Letter/Sub.md": "s\n",
+        ".notebook-app/history/Projects/Letter.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Projects/Letter/Sub.md/2026-12-20 09.00.00 +0200 before editing.md": "sa\n",
+        ".notebook-app/history/Home.md/2026-12-20 09.00.00 +0200 before editing.md": "h\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "moves": [
+              [
+                "Projects/Brief.md",
+                "Projects/Letter.md"
+              ],
+              [
+                "Projects/Brief",
+                "Projects/Letter"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "history: a move to another folder leaves no empty folder behind",
+      "op": "move_pages",
+      "args": {
+        "moves": [
+          {
+            "from": "A/B/Page.md",
+            "to": "C/Page.md"
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "A/B/Page.md": "p\n",
+        "A/Other.md": "o\n",
+        "C/X.md": "x\n",
+        ".notebook-app/history/A/B/Page.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/A/Other.md/2026-12-20 09.00.00 +0200 before editing.md": "oa\n"
+      },
+      "result": [],
+      "after": {
+        "A/Other.md": "o\n",
+        "C/X.md": "x\n",
+        "C/Page.md": "p\n",
+        ".notebook-app/history/C/Page.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/A/Other.md/2026-12-20 09.00.00 +0200 before editing.md": "oa\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "moves": [
+              [
+                "A/B/Page.md",
+                "C/Page.md"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "history: a rename in letter case only",
+      "op": "move_pages",
+      "args": {
+        "moves": [
+          {
+            "from": "brief.md",
+            "to": "Brief.md"
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "brief.md": "p\n",
+        ".notebook-app/history/brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n"
+      },
+      "result": [],
+      "after": {
+        "Brief.md": "p\n",
+        ".notebook-app/history/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "moves": [
+              [
+                "brief.md",
+                "Brief.md"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "history: versions left at the new name by a page that went outside the app stay, next to them",
+      "op": "move_pages",
+      "args": {
+        "moves": [
+          {
+            "from": "A.md",
+            "to": "B.md"
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "A.md": "p\n",
+        ".notebook-app/history/A.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/A.md/2026-12-21 18.00.00 +0200 after editing.md": "ab\n",
+        ".notebook-app/history/B.md/2026-12-20 09.00.00 +0200 before editing.md": "b\n"
+      },
+      "result": [],
+      "after": {
+        "B.md": "p\n",
+        ".notebook-app/history/B.md/2026-12-20 09.00.00 +0200 before editing.md": "b\n",
+        ".notebook-app/history/B.md/2026-12-20 09.00.00 +0200 before editing (2).md": "a\n",
+        ".notebook-app/history/B.md/2026-12-21 18.00.00 +0200 after editing.md": "ab\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "moves": [
+              [
+                "A.md",
+                "B.md"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "history: with no versions, a rename makes nothing",
+      "op": "move_pages",
+      "args": {
+        "moves": [
+          {
+            "from": "A.md",
+            "to": "B.md"
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "A.md": "p\n"
+      },
+      "result": [],
+      "after": {
+        "B.md": "p\n"
+      }
+    },
+    {
+      "name": "history: a rename that fails leaves the versions where they are",
+      "op": "move_pages",
+      "args": {
+        "moves": [
+          {
+            "from": "A.md",
+            "to": "B.md"
+          }
+        ],
+        "writes": [
+          {
+            "path": "C.md",
+            "text": "new\n",
+            "expectedHash": {
+              "$hash": "not this\n"
+            }
+          }
+        ],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "A.md": "p\n",
+        "C.md": "c\n",
+        ".notebook-app/history/A.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n"
+      },
+      "error": {
+        "kind": "conflict"
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a rename goes through when the versions can't move",
+      "op": "move_pages",
+      "args": {
+        "moves": [
+          {
+            "from": "A.md",
+            "to": "D/B.md"
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "A.md": "p\n",
+        "D/x.md": "x\n",
+        ".notebook-app/history": "a file\n"
+      },
+      "result": [],
+      "after": {
+        "D/B.md": "p\n",
+        "D/x.md": "x\n",
+        ".notebook-app/history": "a file\n"
+      }
+    },
+    {
+      "name": "history: a delete takes the versions along into .trash/'s own place",
+      "note": "Nothing is written down: a deleted page comes back to where it was, so no link has to follow.",
+      "op": "move_to_trash",
+      "args": {
+        "paths": [
+          "Projects/Brief.md",
+          "Projects/Brief"
+        ],
+        "stamp": "2026-12-22 14.05.12",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "b\n",
+        "Projects/Brief/Sub.md": "s\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Projects/Brief/Sub.md/2026-12-20 09.00.00 +0200 before editing.md": "sa\n"
+      },
+      "result": ".trash/2026-12-22 14.05.12 deleted",
+      "after": {
+        ".trash/2026-12-22 14.05.12 deleted/.notebook-deleted.json": {
+          "json": {
+            "deleted": [
+              "Projects/Brief.md",
+              "Projects/Brief"
+            ]
+          }
+        },
+        ".trash/2026-12-22 14.05.12 deleted/Projects/Brief.md": "b\n",
+        ".trash/2026-12-22 14.05.12 deleted/Projects/Brief/Sub.md": "s\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/Projects/Brief/Sub.md/2026-12-20 09.00.00 +0200 before editing.md": "sa\n",
+        "Projects": {
+          "dir": true
+        }
+      }
+    },
+    {
+      "name": "history: a delete that can't be undone after it failed half way: the versions are where the page is",
+      "op": "move_to_trash",
+      "args": {
+        "paths": [
+          "Locked/A.md",
+          "Locked"
+        ],
+        "stamp": "S",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Locked": {
+          "dir": true,
+          "deny": "add_file"
+        },
+        "Locked/A.md": "a\n",
+        "Locked/B.md": "b\n",
+        ".notebook-app/history/Locked/A.md/2026-12-20 09.00.00 +0200 before editing.md": "va\n",
+        ".notebook-app/history/Locked/B.md/2026-12-20 09.00.00 +0200 before editing.md": "vb\n"
+      },
+      "error": {
+        "kind": "halfDone"
+      },
+      "after": {
+        "Locked/B.md": "b\n",
+        ".trash/S deleted/Locked/A.md": "a\n",
+        ".trash/S deleted/.notebook-deleted.json": {
+          "json": {
+            "deleted": [
+              "Locked/A.md"
+            ]
+          }
+        },
+        ".notebook-app/history/.trash/S deleted/Locked/A.md/2026-12-20 09.00.00 +0200 before editing.md": "va\n",
+        ".notebook-app/history/Locked/B.md/2026-12-20 09.00.00 +0200 before editing.md": "vb\n"
+      }
+    },
+    {
+      "name": "history: a page made where a deleted one was doesn't get its versions",
+      "op": "page_history",
+      "args": {
+        "path": "Projects/Brief.md"
+      },
+      "before": {
+        "Projects/Brief.md": "another\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n"
+      },
+      "result": {
+        "versions": [],
+        "moves": []
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a restore brings the versions back",
+      "op": "restore_pages",
+      "args": {
+        "moves": [
+          {
+            "from": ".trash/2026-12-22 14.05.12 deleted/Projects/Brief.md",
+            "to": "Projects/Brief.md"
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/x.md": "x\n",
+        ".trash/2026-12-22 14.05.12 deleted/.notebook-deleted.json": {
+          "json": {
+            "deleted": [
+              "Projects/Brief.md"
+            ]
+          }
+        },
+        ".trash/2026-12-22 14.05.12 deleted/Projects/Brief.md": "b\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n"
+      },
+      "result": [],
+      "after": {
+        "Projects/x.md": "x\n",
+        "Projects/Brief.md": "b\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".trash": {
+          "dir": true
+        }
+      }
+    },
+    {
+      "name": "history: a restore under another name does too, and the name is written down",
+      "op": "restore_pages",
+      "args": {
+        "moves": [
+          {
+            "from": ".trash/2026-12-22 14.05.12 deleted/Projects/Brief.md",
+            "to": "Projects/Brief (2).md"
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "new one\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "nb\n",
+        ".trash/2026-12-22 14.05.12 deleted/.notebook-deleted.json": {
+          "json": {
+            "deleted": [
+              "Projects/Brief.md"
+            ]
+          }
+        },
+        ".trash/2026-12-22 14.05.12 deleted/Projects/Brief.md": "b\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n"
+      },
+      "result": [],
+      "after": {
+        "Projects/Brief.md": "new one\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-21 18.00.00 +0200 after editing.md": "nb\n",
+        "Projects/Brief (2).md": "b\n",
+        ".notebook-app/history/Projects/Brief (2).md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "moves": [
+              [
+                "Projects/Brief.md",
+                "Projects/Brief (2).md"
+              ]
+            ]
+          }
+        },
+        ".trash": {
+          "dir": true
+        }
+      }
+    },
+    {
+      "name": "history: a copy of a page starts with the versions of the page and of all under it, and is written down",
+      "op": "duplicate_page",
+      "args": {
+        "from": "Projects/Brief.md",
+        "to": "Projects/Brief copy.md",
+        "pages": [
+          {
+            "path": "Projects/Brief.md",
+            "text": "b\n",
+            "expectedHash": {
+              "$hash": "b\n"
+            }
+          },
+          {
+            "path": "Projects/Brief/Sub.md",
+            "text": "s\n",
+            "expectedHash": {
+              "$hash": "s\n"
+            }
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects/Brief.md": "b\n",
+        "Projects/Brief/Sub.md": "s\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Projects/Brief/Sub.md/2026-12-20 09.00.00 +0200 before editing.md": "sa\n",
+        ".notebook-app/history/Projects/Brief.md/notes.txt": "the person's\n",
+        ".notebook-app/history/Projects/Brief copy.md/2026-12-19 09.00.00 +0200 after editing.md": "of a page that had this name\n"
+      },
+      "result": {
+        "$hash": "b\n"
+      },
+      "after": {
+        "Projects/Brief.md": "b\n",
+        "Projects/Brief/Sub.md": "s\n",
+        "Projects/Brief copy.md": "b\n",
+        "Projects/Brief copy/Sub.md": "s\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Projects/Brief/Sub.md/2026-12-20 09.00.00 +0200 before editing.md": "sa\n",
+        ".notebook-app/history/Projects/Brief.md/notes.txt": "the person's\n",
+        ".notebook-app/history/Projects/Brief copy.md/2026-12-19 09.00.00 +0200 after editing.md": "of a page that had this name\n",
+        ".notebook-app/history/Projects/Brief copy.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Projects/Brief copy/Sub.md/2026-12-20 09.00.00 +0200 before editing.md": "sa\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "copies": [
+              [
+                "Projects/Brief.md",
+                "Projects/Brief copy.md"
+              ],
+              [
+                "Projects/Brief",
+                "Projects/Brief copy"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "history: a copy of a page without versions makes nothing here",
+      "op": "duplicate_page",
+      "args": {
+        "from": "A.md",
+        "to": "A copy.md",
+        "pages": [
+          {
+            "path": "A.md",
+            "text": "a\n",
+            "expectedHash": {
+              "$hash": "a\n"
+            }
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "A.md": "a\n",
+        ".notebook-app/history/Home.md/2026-12-20 09.00.00 +0200 before editing.md": "h\n"
+      },
+      "result": {
+        "$hash": "a\n"
+      },
+      "after": {
+        "A.md": "a\n",
+        "A copy.md": "a\n",
+        ".notebook-app/history/Home.md/2026-12-20 09.00.00 +0200 before editing.md": "h\n"
+      }
+    },
+    {
+      "name": "history: a deleted page that follows the page it was under takes its versions along",
+      "op": "move_pages",
+      "args": {
+        "moves": [
+          {
+            "from": "Projects.md",
+            "to": "Work.md"
+          },
+          {
+            "from": "Projects",
+            "to": "Work"
+          },
+          {
+            "from": ".trash/2026-12-22 14.05.12 deleted/Projects/Brief.md",
+            "to": ".trash/2026-12-22 14.05.12 deleted/Work/Brief.md"
+          }
+        ],
+        "writes": [],
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Projects.md": "p\n",
+        "Projects/x.md": "x\n",
+        ".trash/2026-12-22 14.05.12 deleted/.notebook-deleted.json": {
+          "json": {
+            "deleted": [
+              "Projects/Brief.md"
+            ]
+          }
+        },
+        ".trash/2026-12-22 14.05.12 deleted/Projects/Brief.md": "b\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n"
+      },
+      "result": [],
+      "after": {
+        "Work.md": "p\n",
+        "Work/x.md": "x\n",
+        ".trash/2026-12-22 14.05.12 deleted/.notebook-deleted.json": {
+          "json": {
+            "deleted": [
+              "Work/Brief.md"
+            ]
+          }
+        },
+        ".trash/2026-12-22 14.05.12 deleted/Work/Brief.md": "b\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/Work/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "moves": [
+              [
+                "Projects.md",
+                "Work.md"
+              ],
+              [
+                "Projects",
+                "Work"
+              ],
+              [
+                "Projects/Brief.md",
+                "Work/Brief.md"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "history: Empty Trash takes the versions of what was in it, and no others",
+      "op": "empty_trash",
+      "args": {
+        "entries": [
+          "2026-12-22 14.05.12 deleted"
+        ]
+      },
+      "before": {
+        "Home.md": "h\n",
+        ".notebook-app/history/Home.md/2026-12-20 09.00.00 +0200 before editing.md": "ha\n",
+        ".trash/2026-12-22 14.05.12 deleted/Projects/Brief.md": "b\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".trash/2026-12-20 10.00.00 deleted/C.md": "c\n",
+        ".notebook-app/history/.trash/2026-12-20 10.00.00 deleted/C.md/2026-12-20 09.00.00 +0200 before editing.md": "ca\n"
+      },
+      "result": {
+        "pages": 1,
+        "files": 0,
+        "left": []
+      },
+      "after": {
+        "Home.md": "h\n",
+        ".notebook-app/history/Home.md/2026-12-20 09.00.00 +0200 before editing.md": "ha\n",
+        ".trash/2026-12-20 10.00.00 deleted/C.md": "c\n",
+        ".notebook-app/history/.trash/2026-12-20 10.00.00 deleted/C.md/2026-12-20 09.00.00 +0200 before editing.md": "ca\n"
+      }
+    },
+    {
+      "name": "history: a rename made outside: the versions follow by the new path",
+      "op": "follow_page",
+      "args": {
+        "from": "Projects/Brief.md",
+        "to": "Letter.md",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Letter.md": "b\n",
+        ".notebook-app/history/Projects/Brief.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n"
+      },
+      "result": null,
+      "after": {
+        "Letter.md": "b\n",
+        ".notebook-app/history/Letter.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "moves": [
+              [
+                "Projects/Brief.md",
+                "Letter.md"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "history: a folder renamed outside: what is written down is the folder, for its pictures' sake",
+      "op": "follow_page",
+      "args": {
+        "from": "Work/Deep/Page.md",
+        "to": "Plans/Deep/Page.md",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "Plans/Deep/Page.md": "p\n",
+        ".notebook-app/history/Work/Deep/Page.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Work/Other.md/2026-12-20 09.00.00 +0200 before editing.md": "o\n"
+      },
+      "result": null,
+      "after": {
+        "Plans/Deep/Page.md": "p\n",
+        ".notebook-app/history/Plans/Deep/Page.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/Work/Other.md/2026-12-20 09.00.00 +0200 before editing.md": "o\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "moves": [
+              [
+                "Work",
+                "Plans"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "history: a page moved outside to a folder of the same name elsewhere is the page alone",
+      "op": "follow_page",
+      "args": {
+        "from": "A/Work/Page.md",
+        "to": "B/Work/Page.md",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "A/Work/Other.md": "o\n",
+        "B/Work/Page.md": "p\n",
+        ".notebook-app/history/A/Work/Page.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n"
+      },
+      "result": null,
+      "after": {
+        "A/Work/Other.md": "o\n",
+        "B/Work/Page.md": "p\n",
+        ".notebook-app/history/B/Work/Page.md/2026-12-20 09.00.00 +0200 before editing.md": "a\n",
+        ".notebook-app/history/2026-12-22 14.05.12 +0200 moves.json": {
+          "json": {
+            "moves": [
+              [
+                "A/Work/Page.md",
+                "B/Work/Page.md"
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "history: cleaning leaves all of 7 days, the first and last of a day for 14, the last of a week for 90, then none",
+      "note": "22 December 2026 is a Tuesday; the week of Monday 7 December has the 9th as its last.",
+      "op": "clean_history",
+      "args": {
+        "now": "2026-12-22 12.00.00 +0200"
+      },
+      "before": {
+        "P.md": "now\n",
+        "Projects/Deep/Q.md": "now\n",
+        ".notebook-app/history/P.md/2026-12-22 09.00.00 +0200 while editing.md": "2026-12-22 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.01.00 +0200 while editing.md": "2026-12-22 09.01.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.02.00 +0200 while editing.md": "2026-12-22 09.02.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.03.00 +0200 while editing.md": "2026-12-22 09.03.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.04.00 +0200 while editing.md": "2026-12-22 09.04.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-15 12.00.01 +0200 while editing.md": "2026-12-15 12.00.01 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-15 12.00.02 +0200 while editing.md": "2026-12-15 12.00.02 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-15 12.00.03 +0200 while editing.md": "2026-12-15 12.00.03 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-14 08.00.00 +0200 before editing.md": "2026-12-14 08.00.00 +0200 before editing\n",
+        ".notebook-app/history/P.md/2026-12-14 18.00.00 +0200 after editing.md": "2026-12-14 18.00.00 +0200 after editing\n",
+        ".notebook-app/history/P.md/2026-12-09 08.00.00 +0200 while editing.md": "2026-12-09 08.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-09 18.00.00 +0200 while editing.md": "2026-12-09 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-06 18.00.00 +0200 while editing.md": "2026-12-06 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-09-25 09.00.00 +0200 while editing.md": "2026-09-25 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-14 09.00.00 +0200 while editing.md": "2026-12-14 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-14 10.00.00 +0200 while editing.md": "2026-12-14 10.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-07 19.00.00 +0200 while editing.md": "2026-12-07 19.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-05 18.00.00 +0200 while editing.md": "2026-12-05 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-11-30 09.00.00 +0200 while editing.md": "2026-11-30 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-09-24 09.00.00 +0200 while editing.md": "2026-09-24 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-09-20 09.00.00 +0200 while editing.md": "2026-09-20 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-02 09.00.00 +0200 while editing.md": "2026-01-02 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-22 09.00.00 +0200 while editing.md": "2026-12-22 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-22 09.01.00 +0200 while editing.md": "2026-12-22 09.01.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-22 09.02.00 +0200 while editing.md": "2026-12-22 09.02.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-22 09.03.00 +0200 while editing.md": "2026-12-22 09.03.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-22 09.04.00 +0200 while editing.md": "2026-12-22 09.04.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-15 12.00.01 +0200 while editing.md": "2026-12-15 12.00.01 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-15 12.00.02 +0200 while editing.md": "2026-12-15 12.00.02 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-15 12.00.03 +0200 while editing.md": "2026-12-15 12.00.03 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-14 08.00.00 +0200 before editing.md": "2026-12-14 08.00.00 +0200 before editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-14 18.00.00 +0200 after editing.md": "2026-12-14 18.00.00 +0200 after editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-09 08.00.00 +0200 while editing.md": "2026-12-09 08.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-09 18.00.00 +0200 while editing.md": "2026-12-09 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-06 18.00.00 +0200 while editing.md": "2026-12-06 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-09-25 09.00.00 +0200 while editing.md": "2026-09-25 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-14 09.00.00 +0200 while editing.md": "2026-12-14 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-14 10.00.00 +0200 while editing.md": "2026-12-14 10.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-07 19.00.00 +0200 while editing.md": "2026-12-07 19.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-05 18.00.00 +0200 while editing.md": "2026-12-05 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-11-30 09.00.00 +0200 while editing.md": "2026-11-30 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-09-24 09.00.00 +0200 while editing.md": "2026-09-24 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-09-20 09.00.00 +0200 while editing.md": "2026-09-20 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-01-02 09.00.00 +0200 while editing.md": "2026-01-02 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-22 09.00.00 +0200 while editing.md": "2026-12-22 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-22 09.01.00 +0200 while editing.md": "2026-12-22 09.01.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-22 09.02.00 +0200 while editing.md": "2026-12-22 09.02.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-22 09.03.00 +0200 while editing.md": "2026-12-22 09.03.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-22 09.04.00 +0200 while editing.md": "2026-12-22 09.04.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-15 12.00.01 +0200 while editing.md": "2026-12-15 12.00.01 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-15 12.00.02 +0200 while editing.md": "2026-12-15 12.00.02 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-15 12.00.03 +0200 while editing.md": "2026-12-15 12.00.03 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-14 08.00.00 +0200 before editing.md": "2026-12-14 08.00.00 +0200 before editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-14 18.00.00 +0200 after editing.md": "2026-12-14 18.00.00 +0200 after editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-09 08.00.00 +0200 while editing.md": "2026-12-09 08.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-09 18.00.00 +0200 while editing.md": "2026-12-09 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-06 18.00.00 +0200 while editing.md": "2026-12-06 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-09-25 09.00.00 +0200 while editing.md": "2026-09-25 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-14 09.00.00 +0200 while editing.md": "2026-12-14 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-14 10.00.00 +0200 while editing.md": "2026-12-14 10.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-07 19.00.00 +0200 while editing.md": "2026-12-07 19.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-05 18.00.00 +0200 while editing.md": "2026-12-05 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-11-30 09.00.00 +0200 while editing.md": "2026-11-30 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-09-24 09.00.00 +0200 while editing.md": "2026-09-24 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-09-20 09.00.00 +0200 while editing.md": "2026-09-20 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-01-02 09.00.00 +0200 while editing.md": "2026-01-02 09.00.00 +0200 while editing\n"
+      },
+      "result": null,
+      "after": {
+        "P.md": "now\n",
+        "Projects/Deep/Q.md": "now\n",
+        ".notebook-app/history/P.md/2026-12-22 09.00.00 +0200 while editing.md": "2026-12-22 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.01.00 +0200 while editing.md": "2026-12-22 09.01.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.02.00 +0200 while editing.md": "2026-12-22 09.02.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.03.00 +0200 while editing.md": "2026-12-22 09.03.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.04.00 +0200 while editing.md": "2026-12-22 09.04.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-15 12.00.01 +0200 while editing.md": "2026-12-15 12.00.01 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-15 12.00.02 +0200 while editing.md": "2026-12-15 12.00.02 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-15 12.00.03 +0200 while editing.md": "2026-12-15 12.00.03 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-14 08.00.00 +0200 before editing.md": "2026-12-14 08.00.00 +0200 before editing\n",
+        ".notebook-app/history/P.md/2026-12-14 18.00.00 +0200 after editing.md": "2026-12-14 18.00.00 +0200 after editing\n",
+        ".notebook-app/history/P.md/2026-12-09 08.00.00 +0200 while editing.md": "2026-12-09 08.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-09 18.00.00 +0200 while editing.md": "2026-12-09 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-06 18.00.00 +0200 while editing.md": "2026-12-06 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-09-25 09.00.00 +0200 while editing.md": "2026-09-25 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-22 09.00.00 +0200 while editing.md": "2026-12-22 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-22 09.01.00 +0200 while editing.md": "2026-12-22 09.01.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-22 09.02.00 +0200 while editing.md": "2026-12-22 09.02.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-22 09.03.00 +0200 while editing.md": "2026-12-22 09.03.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-22 09.04.00 +0200 while editing.md": "2026-12-22 09.04.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-15 12.00.01 +0200 while editing.md": "2026-12-15 12.00.01 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-15 12.00.02 +0200 while editing.md": "2026-12-15 12.00.02 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-15 12.00.03 +0200 while editing.md": "2026-12-15 12.00.03 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-14 08.00.00 +0200 before editing.md": "2026-12-14 08.00.00 +0200 before editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-14 18.00.00 +0200 after editing.md": "2026-12-14 18.00.00 +0200 after editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-09 08.00.00 +0200 while editing.md": "2026-12-09 08.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-09 18.00.00 +0200 while editing.md": "2026-12-09 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-12-06 18.00.00 +0200 while editing.md": "2026-12-06 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/Projects/Deep/Q.md/2026-09-25 09.00.00 +0200 while editing.md": "2026-09-25 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-22 09.00.00 +0200 while editing.md": "2026-12-22 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-22 09.01.00 +0200 while editing.md": "2026-12-22 09.01.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-22 09.02.00 +0200 while editing.md": "2026-12-22 09.02.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-22 09.03.00 +0200 while editing.md": "2026-12-22 09.03.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-22 09.04.00 +0200 while editing.md": "2026-12-22 09.04.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-15 12.00.01 +0200 while editing.md": "2026-12-15 12.00.01 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-15 12.00.02 +0200 while editing.md": "2026-12-15 12.00.02 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-15 12.00.03 +0200 while editing.md": "2026-12-15 12.00.03 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-14 08.00.00 +0200 before editing.md": "2026-12-14 08.00.00 +0200 before editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-14 18.00.00 +0200 after editing.md": "2026-12-14 18.00.00 +0200 after editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-09 08.00.00 +0200 while editing.md": "2026-12-09 08.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-09 18.00.00 +0200 while editing.md": "2026-12-09 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-12-06 18.00.00 +0200 while editing.md": "2026-12-06 18.00.00 +0200 while editing\n",
+        ".notebook-app/history/.trash/2026-12-22 14.05.12 deleted/R.md/2026-09-25 09.00.00 +0200 while editing.md": "2026-09-25 09.00.00 +0200 while editing\n"
+      }
+    },
+    {
+      "name": "history: cleaning never takes the last five, however old",
+      "op": "clean_history",
+      "args": {
+        "now": "2026-12-22 12.00.00 +0200"
+      },
+      "before": {
+        "P.md": "now\n",
+        ".notebook-app/history/P.md/2026-01-03 09.00.00 +0200 while editing.md": "2026-01-03 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-04 09.00.00 +0200 while editing.md": "2026-01-04 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-05 09.00.00 +0200 while editing.md": "2026-01-05 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-06 09.00.00 +0200 while editing.md": "2026-01-06 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-07 09.00.00 +0200 while editing.md": "2026-01-07 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-01 09.00.00 +0200 while editing.md": "2026-01-01 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-02 09.00.00 +0200 while editing.md": "2026-01-02 09.00.00 +0200 while editing\n"
+      },
+      "result": null,
+      "after": {
+        "P.md": "now\n",
+        ".notebook-app/history/P.md/2026-01-03 09.00.00 +0200 while editing.md": "2026-01-03 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-04 09.00.00 +0200 while editing.md": "2026-01-04 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-05 09.00.00 +0200 while editing.md": "2026-01-05 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-06 09.00.00 +0200 while editing.md": "2026-01-06 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-07 09.00.00 +0200 while editing.md": "2026-01-07 09.00.00 +0200 while editing\n"
+      }
+    },
+    {
+      "name": "history: cleaning touches no file whose name the app didn't give, and follows no link",
+      "op": "clean_history",
+      "args": {
+        "now": "2026-12-22 12.00.00 +0200"
+      },
+      "before": {
+        "P.md": "now\n",
+        ".notebook-app/history/P.md/2026-12-22 09.00.00 +0200 while editing.md": "2026-12-22 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.01.00 +0200 while editing.md": "2026-12-22 09.01.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.02.00 +0200 while editing.md": "2026-12-22 09.02.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.03.00 +0200 while editing.md": "2026-12-22 09.03.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.04.00 +0200 while editing.md": "2026-12-22 09.04.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-01-02 09.00.00 +0200 while editing.md": "2026-01-02 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/notes.md": "mine\n",
+        ".notebook-app/history/P.md/2026-01-01 before.md": "mine\n",
+        ".notebook-app/history/P.md/2026-01-02 09.00.00 +0200 x.txt": "mine\n",
+        ".notebook-app/history/old.txt": "mine\n",
+        ".notebook-app/history/Link.md": {
+          "symlink": "../../Pictures"
+        },
+        "Pictures/2026-01-02 09.00.00 +0200 while editing.md": "not a version\n"
+      },
+      "result": null,
+      "after": {
+        "P.md": "now\n",
+        ".notebook-app/history/P.md/2026-12-22 09.00.00 +0200 while editing.md": "2026-12-22 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.01.00 +0200 while editing.md": "2026-12-22 09.01.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.02.00 +0200 while editing.md": "2026-12-22 09.02.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.03.00 +0200 while editing.md": "2026-12-22 09.03.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.04.00 +0200 while editing.md": "2026-12-22 09.04.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/notes.md": "mine\n",
+        ".notebook-app/history/P.md/2026-01-01 before.md": "mine\n",
+        ".notebook-app/history/P.md/2026-01-02 09.00.00 +0200 x.txt": "mine\n",
+        ".notebook-app/history/old.txt": "mine\n",
+        ".notebook-app/history/Link.md": {
+          "symlink": "../../Pictures"
+        },
+        "Pictures/2026-01-02 09.00.00 +0200 while editing.md": "not a version\n"
+      }
+    },
+    {
+      "name": "history: cleaning takes the oldest of a page's versions while they are over 20 MB together",
+      "op": "clean_history",
+      "args": {
+        "now": "2026-12-22 12.00.00 +0200"
+      },
+      "before": {
+        "P.md": "now\n",
+        ".notebook-app/history/P.md/2026-12-22 09.00.00 +0200 while editing.md": "2026-12-22 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.01.00 +0200 while editing.md": "2026-12-22 09.01.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.02.00 +0200 while editing.md": "2026-12-22 09.02.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.03.00 +0200 while editing.md": "2026-12-22 09.03.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.04.00 +0200 while editing.md": "2026-12-22 09.04.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-20 09.00.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        },
+        ".notebook-app/history/P.md/2026-12-21 09.00.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        },
+        ".notebook-app/history/P.md/2026-12-19 09.00.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        }
+      },
+      "result": null,
+      "after": {
+        "P.md": "now\n",
+        ".notebook-app/history/P.md/2026-12-22 09.00.00 +0200 while editing.md": "2026-12-22 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.01.00 +0200 while editing.md": "2026-12-22 09.01.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.02.00 +0200 while editing.md": "2026-12-22 09.02.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.03.00 +0200 while editing.md": "2026-12-22 09.03.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.04.00 +0200 while editing.md": "2026-12-22 09.04.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-20 09.00.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        },
+        ".notebook-app/history/P.md/2026-12-21 09.00.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "history: cleaning leaves the last five however big",
+      "op": "clean_history",
+      "args": {
+        "now": "2026-12-22 12.00.00 +0200"
+      },
+      "before": {
+        "P.md": "now\n",
+        ".notebook-app/history/P.md/2026-01-02 09.00.00 +0200 while editing.md": "2026-01-02 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.00.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        },
+        ".notebook-app/history/P.md/2026-12-22 09.01.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        },
+        ".notebook-app/history/P.md/2026-12-22 09.02.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        },
+        ".notebook-app/history/P.md/2026-12-22 09.03.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        }
+      },
+      "result": null,
+      "after": {
+        "P.md": "now\n",
+        ".notebook-app/history/P.md/2026-01-02 09.00.00 +0200 while editing.md": "2026-01-02 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/P.md/2026-12-22 09.00.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        },
+        ".notebook-app/history/P.md/2026-12-22 09.01.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        },
+        ".notebook-app/history/P.md/2026-12-22 09.02.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        },
+        ".notebook-app/history/P.md/2026-12-22 09.03.00 +0200 while editing.md": {
+          "$text": [
+            [
+              "x",
+              8000000
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "history: cleaning takes what was written down of moves older than every version",
+      "op": "clean_history",
+      "args": {
+        "now": "2026-12-22 12.00.00 +0200"
+      },
+      "before": {
+        "P.md": "now\n",
+        ".notebook-app/history/P.md/2026-12-20 09.00.00 +0200 while editing.md": "2026-12-20 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/2026-12-20 09.00.00 +0200 moves.json": "{\"moves\":[[\"A.md\",\"B.md\"]]}\n",
+        ".notebook-app/history/2026-12-20 08.59.59 +0200 moves.json": "{\"moves\":[[\"A.md\",\"B.md\"]]}\n"
+      },
+      "result": null,
+      "after": {
+        "P.md": "now\n",
+        ".notebook-app/history/P.md/2026-12-20 09.00.00 +0200 while editing.md": "2026-12-20 09.00.00 +0200 while editing\n",
+        ".notebook-app/history/2026-12-20 09.00.00 +0200 moves.json": "{\"moves\":[[\"A.md\",\"B.md\"]]}\n"
+      }
+    },
+    {
+      "name": "history: cleaning a notebook without versions makes nothing",
+      "op": "clean_history",
+      "args": {
+        "now": "2026-12-22 12.00.00 +0200"
+      },
+      "before": {
+        "Home.md": "h\n"
+      },
+      "result": null,
+      "after": "unchanged"
+    },
+    {
+      "name": "history: a notebook of a newer format isn't cleaned",
+      "op": "clean_history",
+      "args": {
+        "now": "2026-12-22 12.00.00 +0200"
+      },
+      "before": {
+        "P.md": "p\n",
+        ".notebook-app/format.json": "{\"format\": \"99.0\"}\n",
+        ".notebook-app/history/P.md/2026-01-01 09.00.00 +0200 while editing.md": "x1\n",
+        ".notebook-app/history/P.md/2026-01-02 09.00.00 +0200 while editing.md": "x2\n",
+        ".notebook-app/history/P.md/2026-01-03 09.00.00 +0200 while editing.md": "x3\n",
+        ".notebook-app/history/P.md/2026-01-04 09.00.00 +0200 while editing.md": "x4\n",
+        ".notebook-app/history/P.md/2026-01-05 09.00.00 +0200 while editing.md": "x5\n",
+        ".notebook-app/history/P.md/2026-01-06 09.00.00 +0200 while editing.md": "x6\n",
+        ".notebook-app/history/P.md/2026-01-07 09.00.00 +0200 while editing.md": "x7\n"
+      },
+      "error": {
+        "kind": "readOnly"
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: keeping a version cleans the page's own",
+      "op": "keep_text",
+      "args": {
+        "path": "P.md",
+        "text": "old\n",
+        "why": "first",
+        "now": "2026-12-22 14.05.12 +0200"
+      },
+      "before": {
+        "P.md": "p\n",
+        ".notebook-app/history/P.md/2026-01-01 09.00.00 +0200 while editing.md": "x1\n",
+        ".notebook-app/history/P.md/2026-01-02 09.00.00 +0200 while editing.md": "x2\n",
+        ".notebook-app/history/P.md/2026-01-03 09.00.00 +0200 while editing.md": "x3\n",
+        ".notebook-app/history/P.md/2026-01-04 09.00.00 +0200 while editing.md": "x4\n",
+        ".notebook-app/history/P.md/2026-01-05 09.00.00 +0200 while editing.md": "x5\n",
+        ".notebook-app/history/P.md/2026-01-06 09.00.00 +0200 while editing.md": "x6\n",
+        ".notebook-app/history/Q.md/2026-01-01 09.00.00 +0200 while editing.md": "q\n"
+      },
+      "result": null,
+      "after": {
+        "P.md": "p\n",
+        ".notebook-app/history/P.md/2026-01-03 09.00.00 +0200 while editing.md": "x3\n",
+        ".notebook-app/history/P.md/2026-01-04 09.00.00 +0200 while editing.md": "x4\n",
+        ".notebook-app/history/P.md/2026-01-05 09.00.00 +0200 while editing.md": "x5\n",
+        ".notebook-app/history/P.md/2026-01-06 09.00.00 +0200 while editing.md": "x6\n",
+        ".notebook-app/history/P.md/2026-12-22 14.05.12 +0200 before editing.md": "old\n",
+        ".notebook-app/history/Q.md/2026-01-01 09.00.00 +0200 while editing.md": "q\n"
+      }
+    },
+    {
+      "name": "history: versions are no pages of the notebook",
+      "op": "list_tree",
+      "args": {},
+      "before": {
+        "Home.md": "h\n",
+        ".notebook-app/history/Home.md/2026-12-20 09.00.00 +0200 before editing.md": "ha\n"
+      },
+      "result": [
+        {
+          "name": "Home.md",
+          "path": "Home.md",
+          "kind": "file"
+        }
+      ],
+      "after": "unchanged"
+    },
+    {
+      "name": "history: the search doesn't look in versions",
+      "op": "search_text",
+      "args": {
+        "queries": [
+          "кава"
+        ],
+        "limit": 10
+      },
+      "before": {
+        "Home.md": "чай\n",
+        ".notebook-app/history/Home.md/2026-12-20 09.00.00 +0200 before editing.md": "кава\n"
+      },
+      "result": {
+        "used": 0,
+        "total": 0,
+        "hits": [],
+        "searched": 1,
+        "unread": 0,
+        "unreadFolders": 0,
+        "inCloud": 0
+      },
+      "after": "unchanged"
+    },
+    {
+      "name": "history: versions alone don't mark a folder as a notebook",
+      "op": "read_format",
+      "args": {},
+      "before": {
+        "Home.md": "h\n",
+        ".notebook-app/history/Home.md/2026-12-20 09.00.00 +0200 before editing.md": "ha\n"
+      },
+      "result": {
+        "marker": "missing",
+        "format": {
+          "$any": "string"
+        },
+        "readOnly": false
+      },
+      "after": "unchanged"
+    }
+  ]
+}

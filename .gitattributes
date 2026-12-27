@@ -1,0 +1,6 @@
+# Fixtures are compared byte for byte (one has CRLF line endings on
+# purpose): never convert their line endings.
+fixtures/** -text
+# The headless app's notebook has files as other programs leave them (CRLF,
+# a BOM): never convert them either.
+test/headless/notebook/** -text

@@ -1,0 +1,7 @@
+- [/] project in progress
+  - [x] first step
+  - [/] second step
+    - [-] dropped idea
+    - [ ] still to do
+  - [!] blocker
+- [ ] next project

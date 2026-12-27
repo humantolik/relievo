@@ -1,0 +1,63 @@
+{
+  "name": "relievo",
+  "description": "A calm notebook of blocks, kept in plain Markdown files you own",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": "github:humantolik/relievo",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && node test/perf/size.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p test/headless",
+    "test": "vitest run && cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:watch": "vitest",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "e2e:drag": "test/e2e/drag-block.sh",
+    "e2e:image": "test/e2e/image-shows.sh",
+    "e2e:pages": "node test/e2e/pages.mjs",
+    "e2e:obsidian": "node test/e2e/obsidian.mjs",
+    "mcp:build": "vite build --config mcp/vite.config.ts && cargo build --manifest-path src-tauri/Cargo.toml",
+    "test:roundtrip-obsidian-help": "node test/fetch-obsidian-help.mjs && vitest run --project browser src/editor/specRoundTrip.browser.test.ts",
+    "test:blackbox": "vitest run --config test/blackbox/vitest.config.mjs",
+    "test:blackbox:long": "node test/blackbox/campaign.mjs",
+    "test:blackbox:sweep": "node test/blackbox/sweep.mjs"
+  },
+  "//": [
+    "Milkdown, ProseMirror and micromark are pinned to exact versions, the ones the app was tested with: the editor's fixes in src/editor/ (editorSetup.ts, syntax/) rely on their internals (mark priority order, the text handler's escaping, Crepe's image block, timing of plugin apply), and only the round-trip tests stand between an upgrade and what saving writes. Upgrade them on purpose, all at once, with the full suite (gap check 2026-11-17, item 10e). pnpm-workspace.yaml (overrides) pins the ones that come in through Milkdown."
+  ],
+  "dependencies": {
+    "@codemirror/language": "6.13.1",
+    "@lezer/highlight": "1.2.5",
+    "@milkdown/crepe": "7.22.3",
+    "@milkdown/kit": "7.22.3",
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-opener": "^2",
+    "micromark": "4.0.3",
+    "micromark-extension-gfm": "3.0.0",
+    "micromark-util-decode-string": "2.0.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^6.0.2",
+    "@vitest/browser-playwright": "^5.0.5",
+    "markdown-it": "14.1.0",
+    "markdown-it-task-lists": "2.1.1",
+    "playwright": "^1.64.1",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "typescript": "~6.0.3",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.1.0",
+    "vite": "^8.0.16",
+    "vitest": "^5.0.5"
+  }
+}

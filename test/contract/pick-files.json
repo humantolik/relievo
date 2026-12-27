@@ -1,0 +1,16 @@
+{
+  "about": [
+    "The pick_files command's shapes as they cross the bridge between src-tauri/src/panels.rs and src/lib/api.ts (`PanelFilter`, `PickedFile`). Two runners: cargo test (panels.rs, `pick_files_speaks_the_contract_s_shapes`) serializes a PickedFile and reads the filter from here; src/editor/filePanels.browser.test.ts gives `answer` to a file input whose `accept` is `accept` and checks it asks with `arguments`. Change a shape here first, then on both sides.",
+    "`arguments`: what the page asks with for a `multiple` input with that `accept` (the command's parameters `multiple` and `filter`). `answer`: what the command gives back for two picked files, the second without a date (`lastModified` null)."
+  ],
+  "accept": "image/png, .JPG",
+  "arguments": { "multiple": true, "filter": { "name": "Images", "extensions": ["png", "jpg"] } },
+  "answer": [
+    {
+      "name": "my photo.png",
+      "dataBase64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==",
+      "lastModified": 1700000000000
+    },
+    { "name": "Скан 2.jpg", "dataBase64": "/9j/2wBD", "lastModified": null }
+  ]
+}

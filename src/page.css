@@ -1,0 +1,701 @@
+/* The page: how what is written on it looks. Colours, sizes and fonts come
+   from look.css; the selectors are Crepe's own (theme/common/*.css), so that
+   what is loaded later (callouts, cards, pictures) can still say otherwise. */
+
+/* Crepe's names for the app's values. Twice the class, so they hold wherever
+   its theme (theme/frame.css) is loaded. */
+.milkdown.milkdown {
+  --crepe-base-font-size: var(--size-text);
+  --crepe-font-title: var(--font);
+  --crepe-font-default: var(--font);
+  --crepe-font-code: var(--font-code);
+  --crepe-color-background: var(--bg);
+  --crepe-color-on-background: var(--text);
+  --crepe-color-surface: var(--popup);
+  --crepe-color-surface-low: var(--panel);
+  --crepe-color-on-surface: var(--text);
+  --crepe-color-on-surface-variant: var(--muted);
+  --crepe-color-outline: var(--faint);
+  --crepe-color-primary: var(--accent);
+  --crepe-color-secondary: var(--panel);
+  --crepe-color-on-secondary: var(--text);
+  --crepe-color-inverse: var(--popup);
+  --crepe-color-on-inverse: var(--text);
+  --crepe-color-inline-code: var(--text);
+  --crepe-color-inline-area: var(--panel);
+  --crepe-color-error: var(--danger);
+  --crepe-color-hover: var(--hover);
+  --crepe-color-selected: var(--active);
+  --crepe-shadow-1: var(--popup-shadow);
+  --crepe-shadow-2: var(--popup-shadow);
+}
+
+.milkdown .ProseMirror *::selection {
+  background: var(--selection);
+}
+
+/* What is selected as a whole has its own look: the text's would be a band beside it
+   (ProseMirror hides it so, and the rule above is the stronger one). */
+.milkdown .ProseMirror.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+
+/* A block or cells selected as a whole: what the next key acts on. */
+.milkdown .ProseMirror :is(.ProseMirror-selectednode, li.ProseMirror-selectednode) {
+  background: var(--selection);
+}
+
+.milkdown .ProseMirror .milkdown-table-block .selectedCell::after {
+  background: var(--selection);
+  opacity: 1;
+}
+
+/* Where a dragged block lands, as in the sidebar. */
+.milkdown .crepe-drop-cursor {
+  border-radius: 2px;
+  background-color: var(--accent-fill);
+  opacity: 1;
+}
+
+/* The text starts where the title does (look.css); the room around it belongs to
+   the page, so a click there still finds a line, and a block's handle its place. */
+.milkdown .ProseMirror {
+  padding: 0 var(--page-right) 160px var(--page-left);
+}
+
+/* A block's handle: two small buttons left of its first line (right of the second
+   of two cards in a row: subpageCards.ts). */
+.milkdown .milkdown-block-handle {
+  gap: 0;
+  height: 32px;
+}
+
+.milkdown .milkdown-block-handle .operation-item {
+  width: 24px;
+  height: 24px;
+  padding: 3px;
+}
+
+.milkdown .milkdown-block-handle .operation-item svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 900px) {
+  .milkdown .milkdown-block-handle {
+    margin-left: 10px;
+  }
+
+  .milkdown .milkdown-block-handle .operation-item {
+    width: 20px;
+    padding: 3px 1px;
+  }
+}
+
+/* The caret is macOS's own: it blinks by itself, for next to nothing. Crepe draws
+   one over it; that is kept only where it says something more, which side of a
+   code span the next letter goes to. */
+.milkdown .ProseMirror.virtual-cursor-enabled {
+  caret-color: var(--text);
+}
+
+.milkdown .ProseMirror .prosemirror-virtual-cursor:not(.prosemirror-virtual-cursor-left, .prosemirror-virtual-cursor-right) {
+  display: none;
+}
+
+.milkdown .ProseMirror-focused {
+  --prosemirror-virtual-cursor-color: var(--text);
+}
+
+.milkdown .milkdown-code-block .cm-editor :is(.cm-content, .cm-line) {
+  caret-color: var(--text) !important;
+}
+
+.milkdown .milkdown-code-block .cm-editor .cm-cursorLayer .cm-cursor-primary {
+  display: none;
+}
+
+.milkdown .milkdown-code-block .cm-editor .cm-cursorLayer .cm-cursor-secondary {
+  border-left-color: var(--text);
+}
+
+/* --- Text ----------------------------------------------------------------- */
+
+.milkdown {
+  line-height: var(--line-text);
+}
+
+/* A paragraph's 4 px above and below are the page's rhythm: 8 px between two. */
+.milkdown .ProseMirror p {
+  font-size: 1em;
+  line-height: var(--line-text);
+  padding: 4px 0;
+}
+
+/* Never larger than the page's own title. Sizes follow the text's, so a larger
+   text enlarges them too. */
+.milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+  line-height: 1.3;
+  margin: var(--room-above) 0 4px;
+  padding: 0;
+  letter-spacing: -0.008em;
+}
+
+.milkdown .ProseMirror h1 {
+  font-size: var(--size-heading-1);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  --room-above: 40px;
+}
+
+.milkdown .ProseMirror h2 {
+  font-size: var(--size-heading-2);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  --room-above: 34px;
+  margin-bottom: 6px;
+}
+
+.milkdown .ProseMirror h3 {
+  font-size: var(--size-heading-3);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  --room-above: 24px;
+}
+
+.milkdown .ProseMirror :is(h4, h5, h6) {
+  font-size: 1em;
+  --room-above: 16px;
+}
+
+.milkdown .ProseMirror :is(h5, h6) {
+  color: var(--muted);
+}
+
+/* The first line of a page starts where the page does. */
+.milkdown .ProseMirror > :first-child:is(h1, h2, h3, h4, h5, h6),
+.milkdown .ProseMirror > :is(.prosemirror-virtual-cursor, .ProseMirror-widget):first-child + :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+}
+
+/* Every link looks alike: in the section's colour, the line under it only under
+   the pointer; without a colour the line is always there (--link-line). An embed
+   that isn't drawn yet keeps a dotted one. */
+.milkdown .ProseMirror :is(a, .wikilink) {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline 1px var(--link-line);
+  text-underline-offset: 3px;
+}
+
+.milkdown .ProseMirror :is(strong, h1, h2, h3, h4, h5, h6) :is(a, .wikilink),
+.milkdown .ProseMirror :is(a, .wikilink) strong {
+  font-weight: inherit;
+}
+
+.milkdown .ProseMirror :is(a, .wikilink):hover {
+  text-decoration-color: currentColor;
+}
+
+/* On a mark, and in a table's first row, a link has the colour of the words there,
+   which is clear on it, and a line that says what it is. */
+.milkdown .ProseMirror mark :is(a, .wikilink),
+.milkdown .ProseMirror :is(a, .wikilink) mark,
+.milkdown .ProseMirror th :is(a, .wikilink) {
+  color: inherit;
+  text-decoration: underline 1px;
+  text-underline-offset: 3px;
+}
+
+.milkdown .ProseMirror :is(a, .wikilink):has(mark) {
+  color: var(--text);
+}
+
+.milkdown .ProseMirror .wikilink-embed:not(.milkdown-image-inline) {
+  text-decoration: underline dotted;
+}
+
+.milkdown .crepe-placeholder::before {
+  color: var(--muted);
+}
+
+.milkdown .ProseMirror code {
+  display: inline;
+  overflow-wrap: anywhere;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: var(--panel);
+  font-size: 0.88em;
+}
+
+/* A quote is someone else's voice: set in, in italics, and no bar beside it. (A
+   callout block is a quote in the file, and not on the page: callouts/view.css.) */
+.milkdown .ProseMirror blockquote {
+  box-sizing: border-box;
+  margin: 14px 0;
+  padding-left: 1.5em;
+}
+
+.milkdown .ProseMirror blockquote:not(.callout) {
+  font-style: italic;
+}
+
+.milkdown .ProseMirror blockquote:not(.callout) .callout {
+  font-style: normal;
+}
+
+.milkdown .ProseMirror blockquote::before {
+  content: none;
+}
+
+/* What the file says and the page doesn't draw yet: HTML, as it was written. */
+.milkdown .ProseMirror [data-type="html"] {
+  color: var(--muted);
+  font-family: var(--font-code);
+  font-size: 0.8em;
+}
+
+/* Footnotes: a small number in the text, and a smaller line for the note. */
+.milkdown .ProseMirror sup {
+  color: var(--accent);
+  font-size: 0.75em;
+  line-height: 0;
+}
+
+.milkdown .ProseMirror dl[data-type="footnote_definition"] {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0;
+  color: var(--muted);
+  font-size: 0.8667em;
+}
+
+.milkdown .ProseMirror dl[data-type="footnote_definition"] dt {
+  padding: 4px 0;
+}
+
+.milkdown .ProseMirror dl[data-type="footnote_definition"] dd {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Between two parts: room, and three small dots of the section's colour. Never a
+   line across the page. (The two outer ones are the middle one's shadows, with no
+   blur.) */
+.milkdown .ProseMirror hr {
+  --dot: color-mix(in oklab, var(--accent-fill) 55%, var(--bg));
+  box-sizing: border-box;
+  width: 5px;
+  height: 5px;
+  --room-above: 30px;
+  margin: var(--room-above) auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: -16px 0 0 var(--dot), 16px 0 0 var(--dot);
+}
+
+/* --- Lists ----------------------------------------------------------------- */
+
+/* Items stand closer than paragraphs. */
+.milkdown .milkdown-list-item-block .content-dom > p {
+  padding: 2px 0;
+}
+
+/* The mark of an item: its first line's height, a little wider than what is
+   drawn in it, for the mouse. */
+.milkdown .milkdown-list-item-block li .label-wrapper {
+  position: relative;
+  width: 1.6em;
+  height: calc(var(--line-text) * 1em + 4px);
+  margin: 0 -0.27em;
+}
+
+.milkdown .milkdown-list-item-block li .label-wrapper .label {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+.milkdown .milkdown-list-item-block li .label-wrapper .label.ordered {
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Bullets and boxes are drawn here, not with Crepe's pictures. Each of those
+   clips itself with the clip of the first picture of its kind on the page, and
+   where that one is hidden, the others vanish: an open task after a half done
+   one had no box at all. */
+.milkdown .milkdown-list-item-block li .label-wrapper .label:is(.bullet, .checked, .unchecked) svg {
+  display: none;
+}
+
+.milkdown .milkdown-list-item-block li .label:is(.bullet, .checked, .unchecked)::before,
+.milkdown .milkdown-list-item-block li .label:is(.checked, .unchecked)::after {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  margin: auto;
+  content: "";
+}
+
+.milkdown .milkdown-list-item-block li .label.bullet::before {
+  width: 0.34em;
+  height: 0.34em;
+  border-radius: 50%;
+  background: var(--accent-fill);
+}
+
+.milkdown .milkdown-list-item-block li .label:is(.checked, .unchecked)::before {
+  width: var(--task);
+  height: var(--task);
+  border: 1.5px solid color-mix(in oklab, var(--accent-fill) 55%, var(--faint));
+  border-radius: var(--task-corner);
+}
+
+.milkdown .milkdown-list-item-block li .label.checked::before {
+  border-color: var(--done);
+  background: var(--done);
+}
+
+.milkdown .milkdown-list-item-block li .label.checked::after {
+  width: 0.36em;
+  height: 0.62em;
+  border: solid var(--on-accent);
+  border-width: 0 1.75px 1.75px 0;
+  transform: translateY(-0.07em) rotate(45deg);
+}
+
+.milkdown .milkdown-list-item-block li .label.unchecked::after {
+  display: none;
+}
+
+/* Statuses other than todo and done (src/editor/syntax/tasks.ts): the item
+   carries `data-task` and a class. Half a fill (in progress), a dash
+   (cancelled) or the status' character (any other). */
+.milkdown .milkdown-list-item-block[data-task] > .list-item > .label-wrapper {
+  cursor: pointer;
+}
+
+.milkdown .milkdown-list-item-block[data-task] > .list-item > .label-wrapper .label::before {
+  border-color: color-mix(in oklab, var(--accent-fill) 55%, var(--faint));
+  background: none;
+}
+
+.milkdown .milkdown-list-item-block[data-task] > .list-item > .label-wrapper .label::after {
+  display: block;
+  border: 0;
+  transform: none;
+}
+
+/* A numbered task: its box stands where the number does (syntax/tasks.ts). */
+.milkdown .milkdown-list-item-block.task-numbered > .list-item > .children > .content-dom > p:first-child::before {
+  content: var(--task-number);
+  color: var(--accent);
+}
+
+.milkdown .milkdown-list-item-block.task-in-progress > .list-item > .label-wrapper .label::before {
+  border-color: var(--done);
+}
+
+.milkdown .milkdown-list-item-block.task-in-progress > .list-item > .label-wrapper .label::after {
+  width: var(--half-wide);
+  height: var(--half-tall);
+  border-radius: var(--half-corner);
+  background: var(--done);
+  transform: translateX(var(--half-left));
+}
+
+.milkdown .milkdown-list-item-block.task-cancelled > .list-item > .label-wrapper .label::after {
+  width: 0.5em;
+  height: 1.5px;
+  background: var(--faint);
+}
+
+.milkdown .milkdown-list-item-block.task-cancelled > .list-item > .children > .content-dom > p:first-child {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.milkdown .milkdown-list-item-block.task-other > .list-item > .label-wrapper .label::after {
+  width: 100%;
+  height: 1.4em;
+  color: var(--muted);
+  content: var(--task-status);
+  font-size: 0.75em;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* --- Tables ---------------------------------------------------------------- */
+
+/* As wide as the page's text, its columns by what is in them (tableLook.ts), no word
+   ever cut; a table wider than the page scrolls sideways by itself. */
+.milkdown .milkdown-table-block {
+  position: relative;
+  margin: 12px 0;
+}
+
+/* The row's handle stays on the table's left edge when the table is scrolled
+   (Crepe moves it half its width to the right). */
+.milkdown .milkdown-table-block .cell-handle[data-role="row-drag-handle"][style*="left"] {
+  left: -16px !important;
+}
+
+/* The room around is for the buttons that add a column or a row at an edge: they
+   sit half outside the table, and what scrolls is cut off at its box. The one that
+   adds a row stays at the left, however far the table is scrolled. */
+.milkdown .milkdown-table-block .table-wrapper {
+  position: relative;
+  overflow: auto hidden;
+  margin: -14px -14px -14px 0;
+  padding: 14px 14px 14px 0;
+  overscroll-behavior-x: contain;
+  container-type: inline-size;
+}
+
+/* A column of short things stays on one line where the table has the page's width, or
+   nearly (`pre`: the spaces that are typed stay). */
+@container (min-width: 480px) {
+  .milkdown .milkdown-table-block .short-column > p {
+    white-space: pre;
+  }
+}
+
+/* One with nothing in it yet can be seen: some width, and a line at its sides. */
+.milkdown .milkdown-table-block .empty-column {
+  min-width: 112px;
+}
+
+.milkdown .milkdown-table-block :is(th, td) + .empty-column,
+.milkdown .milkdown-table-block .empty-column + :is(th, td) {
+  box-shadow: inset 1px 0 0 var(--border);
+}
+
+.milkdown .milkdown-table-block .line-handle[data-role="x-line-drag-handle"] .add-button {
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+}
+
+/* One box with round corners, lines only between its rows. */
+.milkdown .ProseMirror .milkdown-table-block table {
+  width: 100%;
+  table-layout: auto;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--border);
+  line-height: 1.4667;
+}
+
+.milkdown .milkdown-table-block :is(th, td) {
+  min-width: 56px;
+  padding: 8px 16px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.milkdown .milkdown-table-block tr:first-child :is(th, td) {
+  border-top-color: transparent;
+}
+
+.milkdown .milkdown-table-block :is(th, td) > p {
+  min-width: min-content;
+  line-height: inherit;
+}
+
+.milkdown .milkdown-table-block th {
+  color: var(--title);
+  font-size: 0.875em;
+  font-weight: 700;
+  text-align: start;
+  background: var(--active);
+}
+
+/* --- Code blocks ----------------------------------------------------------- */
+
+/* A strip on top for the language and Copy, then the code. */
+.milkdown .milkdown-code-block {
+  margin: 8px 0;
+  padding: 18px 12px 8px;
+  border-radius: 14px;
+  background: var(--code-bg);
+}
+
+.milkdown .milkdown-code-block.selected {
+  outline: 2px solid var(--accent-fill);
+}
+
+/* A block out of sight is plain text, and becomes an editor as it comes near:
+   both take the same room, so nothing jumps. */
+.milkdown .milkdown-code-block :is(.cm-editor, .milkdown-code-block-placeholder) {
+  background: none;
+  font-size: calc(var(--size-text) * 0.8667);
+  line-height: 1.6;
+}
+
+/* CodeMirror asks for plain "monospace" (Courier) by itself. */
+.milkdown .milkdown-code-block .cm-editor .cm-scroller {
+  font-family: var(--font-code);
+  line-height: inherit;
+}
+
+.milkdown .milkdown-code-block .milkdown-code-block-placeholder {
+  overflow: hidden;
+  border-radius: 0;
+  padding: 4px 0 4px calc(3.6em + 6px);
+  white-space: pre;
+  word-break: normal;
+}
+
+.milkdown .milkdown-code-block .milkdown-code-block-placeholder code {
+  display: block;
+  font-size: 1em;
+  line-height: inherit;
+}
+
+.milkdown .milkdown-code-block .cm-gutters {
+  background: none;
+  color: var(--muted);
+}
+
+.milkdown .milkdown-code-block .cm-lineNumbers .cm-gutterElement {
+  min-width: 2.4em;
+  padding: 0 0.4em 0 0;
+}
+
+.milkdown .milkdown-code-block .cm-foldGutter {
+  width: 1.2em;
+}
+
+/* The line being written is told by the caret, not by a box. */
+.milkdown .milkdown-code-block :is(.cm-activeLine, .cm-activeLineGutter) {
+  background: none;
+}
+
+.milkdown .milkdown-code-block .cm-focused .cm-activeLineGutter {
+  color: var(--text);
+}
+
+.milkdown .milkdown-code-block .cm-editor .cm-selectionLayer .cm-selectionBackground {
+  background: var(--selection) !important;
+}
+
+.milkdown .milkdown-code-block .cm-editor :is(.cm-matchingBracket, .cm-selectionMatch) {
+  background: var(--active);
+}
+
+.milkdown .milkdown-code-block .cm-foldPlaceholder {
+  border: 0;
+  background: var(--active);
+  color: var(--text);
+}
+
+.milkdown .milkdown-code-block .cm-tooltip {
+  border: 0;
+  border-radius: 8px;
+  background: var(--popup);
+  color: var(--text);
+  box-shadow: var(--popup-shadow);
+}
+
+.milkdown .milkdown-code-block .cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.milkdown .code-comment {
+  color: var(--code-comment);
+}
+
+.milkdown .code-keyword {
+  color: var(--code-keyword);
+}
+
+.milkdown .code-string {
+  color: var(--code-string);
+}
+
+.milkdown .code-number {
+  color: var(--code-number);
+}
+
+.milkdown .code-name {
+  color: var(--code-name);
+}
+
+.milkdown .code-type {
+  color: var(--code-type);
+}
+
+.milkdown .code-link {
+  color: var(--accent);
+}
+
+.milkdown .code-wrong {
+  color: var(--danger);
+}
+
+/* The language and Copy show under the pointer and when the keyboard gets to
+   them. */
+.milkdown .milkdown-code-block .tools {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  right: 6px;
+  left: 6px;
+  height: 20px;
+}
+
+.milkdown .milkdown-code-block .tools :is(.language-button, .tools-button-group button) {
+  height: 20px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.milkdown .milkdown-code-block .tools .language-button {
+  gap: 2px;
+}
+
+.milkdown .milkdown-code-block .tools :is(.language-button, .tools-button-group button):hover {
+  background: var(--active);
+  color: var(--text);
+}
+
+.milkdown .milkdown-code-block .tools :is(.language-button, .tools-button-group button):is(:focus-visible, [data-expanded="true"]),
+.milkdown .milkdown-code-block:focus-within .tools :is(.language-button, .tools-button-group button) {
+  opacity: 1;
+}
+
+/* --- Where the keyboard is -------------------------------------------------- */
+
+/* Crepe takes every ring away (theme/common/reset.css). A field shows its caret;
+   everything else that can have the keyboard, a ring. */
+.milkdown :is(button, li, [role="button"]):focus-visible,
+.milkdown .language-list-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.milkdown .milkdown-link-edit > .link-edit:focus-within,
+.milkdown .milkdown-code-block .search-box:has(input:focus) {
+  outline: 2px solid var(--accent-fill);
+  outline-offset: -1px;
+}

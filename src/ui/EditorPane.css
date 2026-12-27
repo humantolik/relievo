@@ -1,0 +1,33 @@
+/* Back, Forward and the sidebar's button in the pane's top corner (EditorPane.tsx),
+   apart from the page, and there however far it is scrolled. Beside the sheet where the
+   pane has room for them (`--beside`, styles.css), taking none of it; else on a strip of
+   the desk above the sheet, which goes under it. (A percentage of the padding is of the
+   pane's width, a difference times 999 a yes or no.) */
+.page-nav {
+  --muted: var(--muted-through);
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  box-sizing: border-box;
+  height: 0;
+  padding: clamp(0px, (var(--beside) - 100%) * 999, var(--strip)) 0 0 14px;
+  background: var(--lit);
+}
+
+.page-nav,
+.page-nav nav {
+  display: flex;
+  gap: 2px;
+}
+
+/* (Up again by what the strip takes; a percentage here is without the padding.) */
+.page-nav > * {
+  align-self: flex-start;
+  margin-top: calc(12px - clamp(0px, (var(--beside) - 100% - 14px) * 999, var(--strip)));
+}
+
+.page-nav .icon-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  background: none;
+}

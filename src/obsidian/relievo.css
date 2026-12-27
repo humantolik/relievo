@@ -1,0 +1,12 @@
+/* relievo.css: how Obsidian shows Relievo's blocks. Phase 4 Part 4 writes
+   the rest of this snippet (docs/phase4/plan.md); the palette below is
+   the light one of src/look.css (palette.test.ts), and every colour here comes
+   from it. */
+:root {
+  --craft-color-blue: #0071e3;
+  --craft-color-green: #23934f;
+  --craft-color-amber: #d98a04;
+  --craft-color-red: #d9443a;
+  --craft-color-purple: #8a4fd0;
+  --craft-color-gray: #7b7f88;
+}

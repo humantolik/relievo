@@ -1,0 +1,14 @@
+{
+  "title": "an empty list item stays empty after an edit",
+  "fixed": "2026-12-01, branch roundtrip-edits: was an expected failure (docs/blackbox-report-2026-11-24.md)",
+  "vault": "spec",
+  "obsidian": false,
+  "actions": [
+    {
+      "op": "type",
+      "page": "Spec/CommonMark/List items/Example 281.md",
+      "where": "end",
+      "text": "qzrfivex"
+    }
+  ]
+}

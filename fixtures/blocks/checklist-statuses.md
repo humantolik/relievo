@@ -1,0 +1,5 @@
+- [ ] todo
+- [x] done
+- [X] done with a capital X
+- [/] in progress
+- [-] cancelled

@@ -1,0 +1,58 @@
+/* The list of shortcuts (ShortcutsDialog.tsx): groups in two columns, one in a
+   narrow window. */
+.shortcuts-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: 80vh;
+}
+
+.shortcut-groups {
+  /* (The title and the button stay in view.) */
+  max-height: calc(80vh - 130px);
+  overflow-y: auto;
+  margin: 0 -10px;
+  padding: 4px 10px;
+  outline: none;
+}
+
+/* (Inside what scrolls: columns in a box of a limited height go on sideways.) */
+.shortcut-groups > div {
+  columns: 2 260px;
+  column-gap: 32px;
+}
+
+.shortcut-groups:focus-visible {
+  box-shadow: 0 0 0 2px var(--focus);
+  border-radius: var(--radius-small);
+}
+
+/* Room parts the groups; a group's name is plain small words (docs/look.md, "What
+   we don't do", 1). */
+.shortcut-groups section {
+  break-inside: avoid;
+  padding-bottom: 20px;
+}
+
+.shortcut-groups h3 {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: var(--size-small);
+  font-weight: 400;
+}
+
+.shortcut-groups dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  margin: 0;
+}
+
+.shortcut-groups dd {
+  margin: 0;
+  color: var(--muted);
+  text-align: right;
+}
+
+.shortcut-groups kbd {
+  color: var(--text);
+  font-family: inherit;
+}

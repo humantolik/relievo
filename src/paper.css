@@ -1,0 +1,174 @@
+/* The page on paper: the document, all of it, and nothing of the app (the owner,
+   2026-12-23). Paper can't be clicked, so closed blocks are open (view.css closes
+   them on a screen only), and no button, handle, hint or place to type stands in it.
+   What would scroll sideways is broken into lines. Colours are look.css's.
+   (Named twice, a class wins over the window's own rules, which come after.) */
+
+@media print {
+  html:root,
+  :root body,
+  #root,
+  .app.app {
+    display: block;
+    height: auto;
+  }
+
+  /* (Blocks: a printer parts no page inside a row of boxes.) */
+  .pane-room.pane-room {
+    display: block;
+  }
+
+  .editor-pane.editor-pane {
+    overflow: visible;
+  }
+
+  .page.page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The app: what is around the page and over it, and what is said about it. */
+  .sidebar,
+  .app .page-nav,
+  .corner-notes,
+  .page-messages,
+  .page-notices,
+  .save-status,
+  .dialog-backdrop,
+  .search-panel,
+  .proposals-pane,
+  .proposals-sign,
+  .properties,
+  .backlinks,
+  .page-icon.none,
+  .page-title-problem,
+  .milkdown > :not(.ProseMirror, :has(.ProseMirror)),
+  .milkdown .callout-chrome > button,
+  .milkdown .milkdown-table-block .handle,
+  .milkdown .milkdown-code-block :is(.tools, .cm-gutters),
+  .milkdown .milkdown-image-block .operation,
+  .milkdown .milkdown-image-block .image-resize-handle,
+  .milkdown .milkdown-image-block .caption-input:placeholder-shown,
+  .milkdown .milkdown-image-block:has(> .image-edit),
+  .milkdown .subpage-card-actions,
+  .milkdown .prosemirror-virtual-cursor {
+    display: none !important;
+  }
+
+  /* What an empty line or title says to the person writing. */
+  .page-title > span:empty::before,
+  .milkdown .crepe-placeholder::before,
+  .milkdown .callout-header.callout-title-hint::before,
+  .milkdown .callout-header.callout-title-muted[data-callout-title]::before {
+    content: none !important;
+  }
+
+  /* A block without a title has no empty line for it. */
+  .milkdown .callout-header.callout-title-hint:not(:has(> .callout-title-end)),
+  .milkdown .callout-header.callout-title-hint > .callout-title-end {
+    display: none !important;
+  }
+
+  /* No chevron, no room for one: titles and their text start where the page's does. */
+  .milkdown .ProseMirror .callout.callout.callout {
+    --callout-buttons: 0px;
+  }
+
+  .milkdown .ProseMirror .callout.callout.is-collapsible:not(.callout-other) {
+    --callout-gutter: 0px;
+  }
+
+  .milkdown .ProseMirror .callout.callout.callout-other {
+    --callout-gutter: 26px;
+  }
+
+  /* Neither the caret nor what is selected. */
+  .milkdown .ProseMirror {
+    padding-bottom: 0;
+    caret-color: transparent;
+  }
+
+  .milkdown .ProseMirror :is(.selected, .ProseMirror-selectednode),
+  .milkdown .ProseMirror .selected > .image-wrapper {
+    outline: none !important;
+    background-color: transparent;
+  }
+
+  .milkdown .ProseMirror .selectedCell::after,
+  .milkdown .ProseMirror .layout-photo:is(.caret-after, .caret-before)::after {
+    content: none !important;
+  }
+
+  .milkdown .ProseMirror *::selection {
+    background: transparent !important;
+  }
+
+  /* A tint, a bullet, the bar of a quote and a table's first row are drawn as
+     backgrounds, which a printer leaves out unless told. */
+  .page * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* The Colour look's head is its title over a line in the section's colour, as wide as the text. */
+  .page-cover.page-cover,
+  .page-header.page-header {
+    border-radius: 0;
+  }
+
+  .page-header::after {
+    display: block;
+    border-top: var(--head-rule);
+    margin-top: 12px;
+    content: "";
+    clear: both;
+  }
+
+  /* Nothing scrolls on paper: a wide table's words and long lines of code are broken. */
+  .milkdown .milkdown-table-block .table-wrapper,
+  .milkdown .milkdown-code-block .cm-scroller,
+  .milkdown .milkdown-code-block .milkdown-code-block-placeholder {
+    overflow: visible !important;
+  }
+
+  .milkdown .milkdown-table-block :is(th, td) {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .milkdown .milkdown-table-block :is(th, td) > p {
+    min-width: 0;
+  }
+
+  .milkdown .milkdown-code-block :is(.cm-content, .cm-line, .milkdown-code-block-placeholder) {
+    white-space: pre-wrap !important;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .milkdown .milkdown-code-block .cm-content {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .milkdown .milkdown-code-block .milkdown-code-block-placeholder {
+    padding-left: 6px;
+  }
+
+  /* A page ends between two blocks where it can. */
+  .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6),
+  .milkdown .callout-header {
+    break-after: avoid;
+  }
+
+  .milkdown .ProseMirror :is(tr, img, .image-wrapper, .layout-photo, .subpage-card, li > .label-wrapper, .callout[data-callout="block"]) {
+    break-inside: avoid;
+  }
+
+  .milkdown .ProseMirror p {
+    orphans: 2;
+    widows: 2;
+  }
+}

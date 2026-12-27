@@ -1,0 +1,74 @@
+/* A picture from the web, whole, over the page (imageViewer.ts). */
+.relievo-image-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px 32px;
+  background: var(--viewer-bg);
+}
+
+/* It takes the focus only so that a click inside keeps it here (imageViewer.ts). */
+.relievo-image-viewer:focus {
+  outline: none;
+}
+
+.relievo-image-viewer-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.relievo-image-viewer-picture {
+  display: block;
+  max-width: calc(100vw - 64px);
+  max-height: calc(100vh - 140px);
+  object-fit: contain;
+  border-radius: 4px;
+  background: var(--viewer-text);
+}
+
+.relievo-image-viewer-error {
+  margin: 0;
+  padding: 24px 32px;
+  border-radius: 8px;
+  background: var(--viewer-panel);
+  color: var(--viewer-text);
+}
+
+.relievo-image-viewer-caption {
+  display: flex;
+  gap: 12px;
+  max-width: calc(100vw - 64px);
+  color: var(--viewer-text);
+  font-size: var(--size-ui);
+}
+
+.relievo-image-viewer-alt {
+  font-weight: 600;
+}
+
+.relievo-image-viewer-site {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--viewer-muted);
+}
+
+.relievo-image-viewer-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  border: 1px solid var(--viewer-muted);
+  border-radius: 6px;
+  padding: 4px 12px;
+  background: transparent;
+  color: var(--viewer-text);
+  cursor: pointer;
+}

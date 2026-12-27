@@ -1,0 +1,43 @@
+/* The emoji to choose from (IconDialog.tsx). Its columns are COLUMNS there. */
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 2px;
+  margin: 10px 0;
+}
+
+.icon-grid button {
+  position: relative;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-grid button:is(:hover, :focus-visible) {
+  background: var(--hover);
+}
+
+/* A section's: the chip an icon gives is in the row under the grid, for the one
+   the pointer or the keyboard is at. A chip under each of sixty said what the
+   icons' own colours say. */
+.icon-colour i {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--sign);
+}
+
+.icon-colour {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 18px;
+  margin: 0;
+  color: var(--muted);
+}

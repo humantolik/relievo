@@ -1,0 +1,76 @@
+/* The title, edited where it stands (PageTitle.tsx). */
+.page-title-box {
+  min-width: 0;
+}
+
+.page-title > span {
+  /* The whole line takes the click, not only the words. */
+  display: block;
+  cursor: text;
+  /* The caret says where the keyboard is, as in the page's text. */
+  outline: none;
+}
+
+.page-title.unnamed > span:not([data-typed]),
+.page-title > span:empty::before {
+  color: var(--muted);
+}
+
+.page-title > span:empty::before {
+  content: attr(data-placeholder);
+}
+
+.page-title-problem {
+  margin: 8px 0 0;
+  font-size: var(--size-ui);
+}
+
+/* The page's icon before its title; a page without one offers to add it in the
+   room beside the title, while the pointer or the keyboard is there. */
+.page-icon {
+  /* The title's first line makes room for it (PageTitle.tsx), its second goes under it. */
+  position: absolute;
+  height: calc(var(--size-title) * 1.14);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--text);
+  font-size: var(--size-title);
+  line-height: 1.14;
+}
+
+.page-icon:not(.none) ~ .page-title,
+.page-icon:not(.none) ~ .page-title-box .page-title > span {
+  text-indent: var(--icon-room, 1.6em);
+}
+
+button.page-icon {
+  cursor: pointer;
+}
+
+button.page-icon:hover {
+  background: var(--hover);
+}
+
+.page-icon img {
+  display: block;
+  width: 1.14em;
+  height: 1.14em;
+  border-radius: var(--radius-small);
+  object-fit: cover;
+}
+
+.page-icon.none {
+  height: 28px;
+  /* As tall as the title's first line, in the room where a block's handle is. */
+  margin: calc((var(--size-title) * 1.14 - 28px) / 2) 0 0 -36px;
+  color: var(--muted);
+  opacity: 0;
+}
+
+.page-header:hover .page-icon.none,
+.page-icon.none:focus-visible {
+  opacity: 1;
+}

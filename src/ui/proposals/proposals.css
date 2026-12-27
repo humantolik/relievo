@@ -1,0 +1,951 @@
+/* What agents propose (docs/look.md: the names of look.css, no colour of its own). What
+   comes has the palette's green thin behind it and a line under it, what goes the red
+   and a line through it; beside both stand words. */
+
+.pane-room {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+/* What floats over the page (the bar over marked text, a block's handle) stays under what
+   is over the page. */
+.pane-room > .editor-pane:has(~ .proposals-pane) {
+  isolation: isolate;
+}
+
+.proposals-pane {
+  --comes: color-mix(in oklab, var(--craft-color-green) var(--tint-came), var(--tint-under-block));
+  --goes: color-mix(in oklab, var(--danger) var(--tint-went), var(--tint-under-block));
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  background: var(--window);
+}
+
+.proposals-top {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px var(--around);
+}
+
+.proposals-top .room {
+  flex: 1;
+}
+
+.proposals-top .position {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.proposals-pane .link-button {
+  padding: 4px 8px;
+}
+
+.proposals-pane .link-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.proposals-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--around);
+  outline: none;
+  /* (What is above the change that was chosen comes and goes without moving it.) */
+  overflow-anchor: auto;
+}
+
+.proposal {
+  box-sizing: border-box;
+  max-width: calc(var(--page-left) + var(--column) + var(--page-right));
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 28px var(--page-right) 60px var(--page-left);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--bg);
+  box-shadow: var(--sheet-shadow);
+}
+
+.proposal header {
+  margin: 26px 0 18px;
+}
+
+.proposal .page-path {
+  margin: 0 0 12px;
+}
+
+.proposal .new-page:not(:last-child)::after {
+  content: " · ";
+}
+
+.proposal .banner {
+  margin: 12px 0;
+}
+
+/* Who asks, and why: the agent's own words, on a quiet panel of their own, so they
+   are never taken for the app's. Not a card: nothing here is the person's. */
+.who {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.who p {
+  margin: 0;
+}
+
+.who .why-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text);
+  font-size: var(--size-small);
+  font-weight: 600;
+}
+
+.who time {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.who q {
+  display: block;
+  margin: 2px 0 6px;
+  font-size: var(--size-text);
+  overflow-wrap: anywhere;
+}
+
+/* What the app says beside the change. */
+.said {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--size-ui);
+  overflow-wrap: anywhere;
+}
+
+.notes {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.said.warns {
+  padding: 6px 12px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-small);
+  background: var(--warning-bg);
+  color: var(--text);
+}
+
+.line > .said {
+  margin: 4px 0 6px;
+}
+
+.unseen-character {
+  margin: 0 2px;
+  padding: 0 4px;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-code);
+  font-size: 0.75em;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* Two or three ways to look: one is chosen. */
+.as {
+  display: inline-flex;
+  margin: 10px 0 6px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--panel);
+}
+
+.as button {
+  padding: 3px 11px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  cursor: pointer;
+}
+
+.as button[aria-pressed="true"] {
+  background: var(--button);
+  box-shadow: 0 0 0 1px var(--border);
+  font-weight: 600;
+}
+
+/* A change ------------------------------------------------------------------ */
+
+/* No frame around it: its lines are marked themselves, and room parts one change
+   from the next. The keyboard's ring shows which one the keys are at. */
+.piece {
+  margin: 22px -14px;
+  padding: 8px 14px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  scroll-margin: 24px;
+}
+
+.piece:focus-within {
+  border-color: var(--focus);
+}
+
+.piece-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 4px;
+  font-size: var(--size-ui);
+  line-height: 1.38;
+}
+
+.piece-head p {
+  flex: 1;
+  min-width: 0;
+  margin: 3px 0 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.piece-head b {
+  color: var(--text);
+}
+
+.take-or-refuse {
+  display: flex;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--panel);
+}
+
+.take-or-refuse button {
+  min-width: 70px;
+  min-height: 26px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.take-or-refuse button[aria-pressed="true"] {
+  background: var(--button);
+  box-shadow: 0 0 0 1px var(--faint);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.proposals-pane del {
+  background: var(--goes);
+  text-decoration: line-through 1px var(--danger);
+}
+
+.proposals-pane ins {
+  background: var(--comes);
+  text-decoration: underline 1.5px var(--craft-color-green);
+  text-underline-offset: 3px;
+}
+
+.proposals-pane :is(ins, del) {
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Refused, the old reads as it did and the new is what goes nowhere. */
+.piece.refused .page-line del,
+.piece.refused .file-line del {
+  background: none;
+  text-decoration: none;
+}
+
+.piece.refused .page-line ins,
+.piece.refused .file-line ins {
+  background: none;
+  color: var(--muted);
+  text-decoration: line-through 1px var(--faint);
+}
+
+.piece.refused ins :is(mark, .link, .address) {
+  background: none;
+  color: inherit;
+}
+
+/* The page ------------------------------------------------------------------ */
+
+.changed-page {
+  font-size: var(--size-text);
+  line-height: var(--line-text);
+}
+
+.page-line {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.page-line .words {
+  min-width: 0;
+  padding: 1px 0;
+}
+
+.page-line.starts > .words,
+.page-line.starts > div > .words {
+  padding-top: 4px;
+}
+
+/* A whole line that comes or goes: as wide as the text, the way a line is. */
+.page-line:is(.goes, .comes) :is(ins, del) {
+  display: block;
+  padding: 1px 6px;
+  margin: 0 -6px;
+}
+
+.page-line.heading .words {
+  padding: 14px 0 4px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.page-line.h1 .words {
+  font-size: var(--size-heading-1);
+}
+
+.page-line.h2 .words {
+  font-size: var(--size-heading-2);
+}
+
+.page-line.h3 .words {
+  font-size: var(--size-heading-3);
+}
+
+.page-line :is(.link, .address) {
+  color: var(--accent);
+}
+
+.page-line .link {
+  font-weight: 500;
+  text-decoration: underline 1px var(--link-line);
+  text-underline-offset: 3px;
+}
+
+.page-line .address {
+  font-size: 0.8em;
+}
+
+.page-line .address::before {
+  content: " → ";
+}
+
+.page-line .sign,
+.page-line .html {
+  font-family: var(--font-code);
+  font-size: 0.85em;
+}
+
+.page-line code {
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: var(--panel);
+  font-family: var(--font-code);
+  font-size: 0.88em;
+}
+
+.page-line mark {
+  background: var(--mark);
+  color: inherit;
+}
+
+.page-line .picture {
+  padding: 2px 8px;
+  border: 1px dashed var(--faint);
+  border-radius: var(--radius-small);
+  color: var(--muted);
+}
+
+/* As on the page: three small dots. */
+.page-line hr {
+  width: 5px;
+  height: 5px;
+  margin: 14px auto;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  box-shadow: -16px 0 0 var(--accent-fill), 16px 0 0 var(--accent-fill);
+}
+
+.page-line :is(.in-quote, .in-callout, .in-item) {
+  position: relative;
+}
+
+.in-item {
+  padding-left: 1.6em;
+}
+
+.in-item > :is(.bullet, .number, .box) {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  min-width: 1.2em;
+}
+
+.in-item > .number {
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.in-item > .bullet::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--line-text) * 0.5em - 0.17em);
+  left: 0.35em;
+  width: 0.34em;
+  height: 0.34em;
+  border-radius: 50%;
+  background: var(--accent-fill);
+}
+
+.in-item > .box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  top: calc(4px + var(--line-text) * 0.5em - var(--task) / 2);
+  width: var(--task);
+  min-width: 0;
+  height: var(--task);
+  border: 1.5px solid var(--faint);
+  border-radius: var(--task-corner);
+  font-size: 0.75em;
+}
+
+.in-item > .box.done {
+  border-color: var(--done);
+  background: var(--done);
+}
+
+.in-item > .box.done::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  border: solid var(--on-accent);
+  border-width: 0 1.75px 1.75px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.in-item > .box:is(.half, .cancelled)::after {
+  content: "";
+  width: 8px;
+  height: 2px;
+  background: var(--faint);
+}
+
+.in-item > .box.half {
+  border-color: var(--done);
+}
+
+.in-item > .box.half::after {
+  height: 8px;
+  background: var(--done);
+}
+
+/* As on the page: set in, in italics, no bar. */
+.in-quote {
+  padding-left: 1.5em;
+  font-style: italic;
+}
+
+.in-callout {
+  --callout-color: var(--craft-color-gray);
+  padding: 0 14px;
+  background: color-mix(in oklab, var(--callout-color) var(--tint-card), var(--tint-under-card));
+}
+
+.in-callout[data-colour="blue"] {
+  --callout-color: var(--craft-color-blue);
+}
+
+.in-callout[data-colour="green"] {
+  --callout-color: var(--craft-color-green);
+}
+
+.in-callout[data-colour="amber"] {
+  --callout-color: var(--craft-color-amber);
+}
+
+.in-callout[data-colour="red"] {
+  --callout-color: var(--craft-color-red);
+}
+
+.in-callout[data-colour="purple"] {
+  --callout-color: var(--craft-color-purple);
+}
+
+.in-callout.opens {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.in-callout.closes {
+  padding-bottom: 6px;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.in-callout.opens.closes {
+  border-radius: var(--radius);
+}
+
+.page-line.title .words {
+  font-weight: 650;
+}
+
+.page-line.code .words {
+  min-height: 1.6em;
+  padding: 0 14px;
+  background: var(--code-bg);
+  font-family: var(--font-code);
+  font-size: 0.85em;
+}
+
+.page-line:is(.math, .html, .definition, .settings, .signs) .words {
+  color: var(--muted);
+  font-family: var(--font-code);
+  font-size: 0.8em;
+}
+
+.page-line.row .words {
+  display: grid;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-line.row.head .words {
+  background: var(--panel);
+  font-weight: 650;
+}
+
+.page-line.row :is(ins, del):has(> .cell) {
+  display: contents;
+}
+
+.page-line.row.goes .words {
+  background: var(--goes);
+}
+
+.page-line.row.comes .words {
+  background: var(--comes);
+}
+
+.page-line.row .cell {
+  min-width: 0;
+  padding: 6px 10px;
+}
+
+.folded {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--muted);
+  font-size: var(--size-ui);
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.folded:hover {
+  background: var(--hover);
+}
+
+/* The file's own lines ------------------------------------------------------- */
+
+.own-lines {
+  margin: 6px 0;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+}
+
+.own-lines > p {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.file-line {
+  display: grid;
+  grid-template-columns: 4em 1.4em minmax(0, 1fr);
+  font-family: var(--font-code);
+  font-size: var(--size-small);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.file-line :is(ins, del) {
+  text-decoration: none;
+}
+
+.file-line .number {
+  padding-right: 8px;
+  color: var(--muted);
+  text-align: right;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.follows {
+  margin: 14px 0;
+}
+
+.follows > p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.others h2 {
+  margin: 28px 0 6px;
+  font-size: var(--size-heading-3);
+}
+
+.others ul,
+.proposal-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.others li > button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.others li > button:hover {
+  background: var(--hover);
+}
+
+.others li span {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.others .how-many {
+  margin-left: auto;
+}
+
+/* The answers ------------------------------------------------------------------ */
+
+.proposals-bar {
+  flex-shrink: 0;
+  padding: 10px max(var(--around), calc((100% - var(--page-left) - var(--column) - var(--page-right)) / 2 + var(--page-left))) 14px;
+  background: var(--popup);
+  box-shadow: var(--popup-shadow);
+}
+
+.proposals-bar .beside {
+  display: grid;
+  gap: 6px;
+  max-height: 38vh;
+  overflow-y: auto;
+}
+
+.proposals-bar .beside:not(:empty) {
+  margin-bottom: 8px;
+}
+
+.proposals-bar .stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.chosen-count {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  color: var(--muted);
+}
+
+.chosen-count > [role="status"] {
+  min-width: 104px;
+  padding: 0 6px;
+}
+
+.proposals-pane .answers > button.accept {
+  min-width: 190px;
+  min-height: 30px;
+}
+
+.proposals-pane :is(.answers > button:not(.primary), .after button, .reject-all) {
+  min-height: 30px;
+  padding: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--button);
+  cursor: pointer;
+}
+
+.proposals-pane :is(.answers > button:not(.primary), .after button, .reject-all):hover:not(:disabled) {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+
+.proposals-pane .answers > button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* (After an answer everything stands on the left: nothing is where Accept was.) */
+.outcome p {
+  margin: 0 0 8px;
+}
+
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+/* The list ----------------------------------------------------------------------- */
+
+.proposal-list .more-came {
+  min-height: 30px;
+  margin: 6px 0 0;
+}
+
+.group {
+  margin: 0 0 22px;
+}
+
+.group-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  padding: 0 0 2px;
+}
+
+.group-head h2 {
+  margin: 0;
+  font-size: var(--size-heading-3);
+  overflow-wrap: anywhere;
+}
+
+.group-head p {
+  grid-column: 1;
+  margin: 0;
+  color: var(--muted);
+}
+
+.group-head .reject-all {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.proposal-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 14px;
+  width: calc(100% + 20px);
+  margin: 2px -10px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.proposal-row:hover {
+  background: var(--hover);
+}
+
+.proposal-row .what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.proposal-row .by {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--muted);
+}
+
+.proposal-row .reason {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.proposal-row .verdict {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  font-weight: 600;
+}
+
+/* The signs that something waits ----------------------------------------------------- */
+
+.proposals-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* On the page, in the room over its title: nothing of the page moves when it comes. */
+.page-header .proposals-sign {
+  position: absolute;
+  top: 9px;
+  right: 14px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--text);
+  font-size: var(--size-small);
+}
+
+.page-cover:not([hidden]) + .page-header .proposals-sign {
+  top: 3px;
+}
+
+.page-header .proposals-sign:hover {
+  background: var(--active);
+}
+
+.nav-sign {
+  height: 28px;
+  padding: 0 6px;
+  border-radius: var(--radius-small);
+  color: var(--muted);
+}
+
+.nav-sign:hover {
+  background: var(--hover);
+}
+
+.sidebar .proposals-sign {
+  flex-shrink: 0;
+  width: calc(100% - 16px);
+  margin: 4px 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  text-align: left;
+}
+
+.sidebar .proposals-sign:hover {
+  background: var(--active);
+}
+
+/* How many wait: a number, as a count stands in any list of the Mac, not a pill. */
+.proposals-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-waits {
+  position: absolute;
+  top: 11px;
+  left: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  pointer-events: none;
+}
+
+.tree-row.active .row-waits {
+  background: var(--on-chosen);
+}
+
+.row-waits.inside {
+  border: 1.5px solid var(--accent-fill);
+  background: none;
+}
+
+.tree-row.active .row-waits.inside {
+  border-color: var(--on-chosen);
+  background: none;
+}
+
+@media (max-width: 700px) {
+  .proposal {
+    padding-top: 18px;
+  }
+
+  .piece {
+    margin-right: -8px;
+    margin-left: -8px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .piece-head {
+    flex-wrap: wrap;
+  }
+
+  .piece-head p {
+    flex-basis: 100%;
+  }
+
+  .proposals-bar .chosen-count {
+    flex-basis: 100%;
+  }
+
+  .proposals-pane .answers > button.accept {
+    min-width: 170px;
+  }
+}
+
+@media print {
+  .proposals-sign,
+  .row-waits {
+    display: none;
+  }
+}

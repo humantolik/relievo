@@ -1,0 +1,255 @@
+/* What opens over the page: menus, lists and small toolbars. One look for all,
+   the sidebar's row menu: 13 px, rows of 30 px, a fixed shadow whose first line
+   is its edge. Colours come from look.css. */
+
+.row-menu-popup,
+.callout-menu,
+.page-picker,
+.relievo-list-menu,
+.relievo-turn-into,
+.milkdown .milkdown-slash-menu > div,
+.milkdown .milkdown-toolbar,
+.milkdown .milkdown-link-preview > .link-preview,
+.milkdown .milkdown-link-edit > .link-edit,
+.milkdown .milkdown-code-block .list-wrapper,
+.milkdown .milkdown-table-block .cell-handle .button-group {
+  background: var(--popup);
+  color: var(--text);
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--popup-shadow);
+  font-family: var(--font);
+  font-size: var(--size-ui);
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.row-menu-popup button,
+.callout-menu .callout-menu-item,
+.relievo-list-menu li,
+.relievo-turn-into li,
+.milkdown .milkdown-slash-menu .menu-groups .menu-group li,
+.milkdown .milkdown-code-block .language-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.milkdown .milkdown-slash-menu .menu-groups .menu-group li > span {
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+/* The name of a group of rows, where the rows don't say it themselves: plain
+   small words. The block menu's groups (Text, List, Advanced) say nothing the
+   rows don't: room parts them, and a screen reader still has the names. */
+.callout-menu .callout-menu-label,
+.relievo-list-menu h6,
+.relievo-turn-into h6 {
+  margin: 0;
+  padding: 8px 10px 2px;
+  color: var(--muted);
+  font-size: var(--size-small);
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.milkdown .milkdown-slash-menu .menu-groups .menu-group h6 {
+  display: none;
+}
+
+.milkdown .milkdown-slash-menu .menu-groups .menu-group + .menu-group {
+  margin-top: 8px;
+}
+
+.milkdown .milkdown-slash-menu .menu-groups .menu-group:first-child {
+  padding-top: 4px;
+}
+
+/* The row under the pointer or chosen with the arrow keys: a chosen row as any
+   other (styles.css). One at a time: where rows take the focus, the pointer gives
+   it to them. */
+.row-menu-popup button:focus,
+.callout-menu .callout-menu-item:focus,
+.relievo-list-menu li.hover,
+.relievo-turn-into li.hover,
+.milkdown .milkdown-slash-menu .menu-groups .menu-group li:is(.hover, .active),
+.milkdown .milkdown-code-block .language-list-item:is(:hover, :focus-visible) {
+  --text: var(--on-chosen);
+  --muted: var(--on-chosen);
+  --accent: var(--on-chosen);
+  --danger: var(--on-chosen);
+  --focus: var(--chosen-focus);
+  background: var(--chosen);
+  color: var(--text);
+}
+
+
+.milkdown .milkdown-code-block .language-list-item.no-result {
+  opacity: 1;
+  color: var(--muted);
+}
+
+/* --- The block menu (/ and +) ---------------------------------------------- */
+
+/* The menu's element is the menu with the gap to its line, above and below:
+   what is measured to see where it fits is then all of it (editorSetup.ts). */
+.milkdown .milkdown-slash-menu {
+  padding: 8px 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.milkdown .milkdown-slash-menu > div {
+  pointer-events: auto;
+}
+
+/* Never taller than the room there is above or below the line it opens at: half
+   the window less that line. The rest is scrolled to. Its row of tabs said each
+   group's name a second time. */
+.milkdown .milkdown-slash-menu .tab-group {
+  display: none;
+}
+
+.milkdown .milkdown-slash-menu .menu-groups {
+  max-height: min(400px, calc(50vh - 36px));
+  padding: 0 4px 4px;
+  scroll-behavior: auto;
+}
+
+.milkdown .milkdown-slash-menu .menu-groups .menu-group li {
+  min-width: 200px;
+}
+
+.milkdown .milkdown-slash-menu .menu-groups .menu-group li svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  fill: var(--accent);
+}
+
+.milkdown .milkdown-slash-menu .menu-groups .menu-group + .menu-group::before {
+  content: none;
+}
+
+.relievo-list-menu .menu-groups,
+.relievo-turn-into .menu-groups {
+  padding: 0 4px 4px;
+}
+
+.relievo-list-menu li,
+.relievo-turn-into li {
+  min-width: 200px;
+}
+
+/* --- The toolbar over selected text, and a link's -------------------------- */
+
+.milkdown .milkdown-toolbar {
+  align-items: center;
+  padding: 2px;
+}
+
+.milkdown .milkdown-toolbar .toolbar-item {
+  width: 28px;
+  height: 28px;
+  margin: 1px;
+  padding: 5px;
+  border-radius: 5px;
+}
+
+.milkdown .milkdown-toolbar .toolbar-item svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  fill: var(--muted);
+}
+
+.milkdown .milkdown-toolbar .toolbar-item.active svg {
+  color: var(--accent);
+  fill: var(--accent);
+}
+
+.milkdown .milkdown-toolbar .divider {
+  height: 16px;
+  margin: 0 4px;
+  background: var(--border);
+}
+
+.milkdown .milkdown-link-preview > .link-preview,
+.milkdown .milkdown-link-edit > .link-edit {
+  align-items: center;
+  height: 34px;
+}
+
+.milkdown .milkdown-link-edit > .link-edit > .input-area,
+.milkdown .milkdown-link-preview > .link-preview > .link-display {
+  font-size: inherit;
+}
+
+/* --- A code block's languages ---------------------------------------------- */
+
+.milkdown .milkdown-code-block .language-picker {
+  padding-top: 4px;
+}
+
+.milkdown .milkdown-code-block .list-wrapper {
+  width: 220px;
+  padding: 4px;
+}
+
+/* Short: it opens below its button wherever that is, near the window's lower
+   edge too. */
+.milkdown .milkdown-code-block .language-list {
+  height: auto;
+  max-height: min(168px, calc(50vh - 80px));
+}
+
+.milkdown .milkdown-code-block .language-list-item :is(.leading, .leading svg) {
+  width: 14px;
+  height: 14px;
+}
+
+.milkdown .milkdown-code-block .search-box {
+  margin: 0 0 4px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  outline: none;
+  background: var(--panel);
+}
+
+.milkdown .milkdown-code-block .search-box input {
+  font-family: var(--font);
+  font-size: inherit;
+}
+
+/* --- A table's handles ------------------------------------------------------ */
+
+.milkdown .milkdown-table-block .cell-handle,
+.milkdown .milkdown-table-block .line-handle .add-button {
+  border: 1px solid var(--border);
+  background-color: var(--popup);
+  box-shadow: none;
+}
+
+.milkdown .milkdown-table-block .cell-handle .button-group button {
+  margin: 2px;
+}
+
+.milkdown .milkdown-table-block .cell-handle .button-group button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.milkdown .milkdown-table-block .cell-handle .button-group {
+  top: -42px;
+}

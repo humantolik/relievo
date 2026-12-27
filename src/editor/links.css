@@ -1,0 +1,7 @@
+/* A click opens a link (linkClicks.ts), so links show the hand, not the text
+   cursor, even on an editable page. Embeds open nothing. */
+.milkdown .ProseMirror a,
+.milkdown .ProseMirror .wikilink:not(.wikilink-embed),
+.milkdown .milkdown-link-preview .link-display {
+  cursor: pointer;
+}

@@ -1,0 +1,25 @@
+/* Which of the six callout colours a callout has (FORMAT "Callouts": `|blue` …
+   `|gray`). The colours themselves are look.css's, light and dark, and the
+   light ones are the Obsidian snippet's too (palette.test.ts). A background
+   mixes them thin, as Obsidian 1.15.1 mixes its own `--callout-color`. */
+
+/* By its metadata as written (index.ts), in any letter case (`|Blue` is blue,
+   as marker.ts reads it). */
+.callout[data-callout-metadata="blue" i] {
+  --callout-color: var(--craft-color-blue);
+}
+.callout[data-callout-metadata="green" i] {
+  --callout-color: var(--craft-color-green);
+}
+.callout[data-callout-metadata="amber" i] {
+  --callout-color: var(--craft-color-amber);
+}
+.callout[data-callout-metadata="red" i] {
+  --callout-color: var(--craft-color-red);
+}
+.callout[data-callout-metadata="purple" i] {
+  --callout-color: var(--craft-color-purple);
+}
+.callout[data-callout-metadata="gray" i] {
+  --callout-color: var(--craft-color-gray);
+}

@@ -1,0 +1,3 @@
+- [ ] open task
+- [X] done with capital X
+- [x] done

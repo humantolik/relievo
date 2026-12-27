@@ -1,0 +1,14 @@
+{
+  "title": "typing after a straight quote keeps the quote and the typed text",
+  "fixed": "2026-11-24, branch bb-fixes: was an expected failure (docs/blackbox-report-2026-11-24.md)",
+  "vault": "spec",
+  "obsidian": false,
+  "actions": [
+    {
+      "op": "type",
+      "page": "Spec/CommonMark/Emphasis and strong emphasis/Example 352.md",
+      "where": "end",
+      "text": "qzrtwox"
+    }
+  ]
+}

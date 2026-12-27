@@ -1,0 +1,6 @@
+{
+  "commonmark/0045.md": {"saved": "\"===\\n\" is saved \"\\\\===\\n\"", "sha256": "1d600d16138f0456e81b7e1863eff1c9af832f36af23df078faaa606b8fe9ad3"},
+  "commonmark/0093.md": {"saved": "\"> foo\\nbar\\n===\\n\" is saved \"> foo\\n> bar\\n> \\\\===\\n\"", "sha256": "faa64d824668cb18c011e13d29cd0392b26d3f51b3349235228648df12da7b29"},
+  "commonmark/0097.md": {"saved": "\"\\n====\\n\" is saved \"\\\\====\\n\"", "sha256": "2304d6c466bbb1b33ad5604fec76a8387623911d58e5090e1257c25d4fdb01c5"},
+  "commonmark/0216.md": {"saved": "\"[foo]: /url\\n===\\n[foo]\\n\" is saved \"\\\\===\\n[foo](/url)\\n\"", "sha256": "0ea5f803d1ea6287d405b1a8e40984a46fb6779ee59ffb4247331f19320353da"}
+}

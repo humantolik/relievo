@@ -1,0 +1,532 @@
+/* The look: every colour, size and font of the app, in one place. What each
+   name is for, and the rules they keep, are in docs/look.md.
+
+   There are two looks, Plain and Colour, and one set of names. Plain is what
+   the names are; Colour gives some of them other values (`[data-look]`, on
+   <html>, ui/useLook.ts). No other stylesheet writes a colour of its own or
+   asks which look is on, so the two, light and dark, can't drift apart.
+
+   The names are worked out for <html> and again for any element that has a
+   `data-look` of its own (the two pictures in Settings). */
+
+/* --- A section's colour ------------------------------------------------------ */
+
+/* One of nine hues, from the section's icon (lib/iconHue.ts), as `data-hue` on
+   <html> for the open page's section, and on anything that shows a section of
+   its own: that one gets `--sign`. Without a hue: graphite, a trace of blue in
+   it. */
+:root,
+[data-look] {
+  /* How much of its section's colour a look carries. For Plain without any, one
+     tone everywhere: 0, here. */
+  --carries: 1;
+  --hue-of: 262;
+  --coloured: 0;
+}
+
+[data-look="colour"] {
+  --carries: 1;
+}
+
+[data-hue] {
+  --coloured: 1;
+}
+
+[data-hue="none"] {
+  --coloured: 0;
+}
+
+[data-hue="red"] {
+  --hue-of: 27;
+}
+
+[data-hue="orange"] {
+  --hue-of: 52;
+}
+
+[data-hue="amber"] {
+  --hue-of: 82;
+}
+
+[data-hue="olive"] {
+  --hue-of: 118;
+}
+
+[data-hue="green"] {
+  --hue-of: 152;
+}
+
+[data-hue="teal"] {
+  --hue-of: 195;
+}
+
+[data-hue="blue"] {
+  --hue-of: 248;
+}
+
+[data-hue="violet"] {
+  --hue-of: 292;
+}
+
+[data-hue="pink"] {
+  --hue-of: 345;
+}
+
+:root,
+[data-look],
+[data-hue] {
+  /* 1 with a colour to show, else 0. */
+  --shows: calc(var(--coloured) * min(1, var(--carries) * 1000));
+  --strength: calc(0.1 + 0.9 * var(--coloured) * var(--carries));
+  --hue: calc(var(--shows) * var(--hue-of) + (1 - var(--shows)) * 262);
+  --sign: oklch(calc(var(--sign-light) - var(--through) * var(--sign-through)) calc(var(--sign-strong) * var(--strength)) var(--hue));
+}
+
+/* --- Plain, and what both have ------------------------------------------------ */
+
+:root,
+[data-look] {
+  /* Scroll bars, fields and the empty window follow macOS too. */
+  color-scheme: light dark;
+
+  /* What things stand on: the window is a desk, lit a little from its top; on it
+     lies the page, a sheet. */
+  --desk: oklch(0.955 calc(0.005 * var(--strength)) var(--hue));
+  --lit: oklch(0.94 calc(0.014 * var(--strength)) var(--hue));
+  --lit-down-to: 460px;
+  --window: linear-gradient(180deg, var(--lit), var(--desk) var(--lit-down-to)) var(--desk);
+  /* The sidebar is the same desk, painted by itself: the one surface macOS's glass
+     may stand behind (docs/look.md, "Glass"). `--through` is how much shows through
+     it, 0 for none and 0.2 at most; what is read there, and beside the window's
+     buttons, is stronger by as much, so it holds over anything behind. */
+  --through: 0;
+  --veil: calc(100% - var(--through) * 100%);
+  /* (Mixed in oklch, as the desk's colours are written: whole, each is the very
+     colour the pane paints, so no edge shows between the two.) */
+  --sidebar-bg: linear-gradient(180deg, color-mix(in oklch, var(--lit) var(--veil), transparent), color-mix(in oklch, var(--desk) var(--veil), transparent) var(--lit-down-to));
+  --muted-through: color-mix(in oklab, var(--text) calc(var(--through) * 400%), var(--muted));
+  /* The light the edge of still glass catches. */
+  --glass-edge: rgb(255 255 255 / 0.55);
+  --bg: oklch(0.996 calc(0.002 * var(--strength)) var(--hue));
+  --card: oklch(0.975 calc(0.006 * var(--strength)) var(--hue));
+  --popup: oklch(0.998 calc(0.002 * var(--strength)) var(--hue));
+  --button: var(--popup);
+  --panel: oklch(0.4 calc(0.03 * var(--strength)) var(--hue) / 0.06);
+  --code-bg: oklch(0.965 calc(0.006 * var(--strength)) var(--hue));
+  --hover: oklch(0.4 calc(0.03 * var(--strength)) var(--hue) / 0.06);
+  --active: oklch(0.4 calc(0.1 * var(--strength)) var(--hue) / 0.13);
+
+  /* Text, icons and lines */
+  --text: oklch(0.24 calc(0.012 * var(--strength)) var(--hue));
+  --muted: oklch(0.46 calc(0.014 * var(--strength)) var(--hue));
+  --faint: oklch(0.59 calc(0.016 * var(--strength)) var(--hue));
+  --border: oklch(0.905 calc(0.01 * var(--strength)) var(--hue));
+
+  /* The section's ink */
+  --title: oklch(calc(0.27 + 0.09 * var(--shows)) calc(0.13 * var(--strength)) var(--hue));
+  --accent: oklch(calc(0.36 + 0.09 * var(--shows)) calc(0.15 * var(--strength)) var(--hue));
+  --accent-fill: oklch(calc(0.42 + 0.1 * var(--shows)) calc(0.16 * var(--strength)) var(--hue));
+  --accent-hover: oklch(calc(0.36 + 0.11 * var(--shows)) calc(0.16 * var(--strength)) var(--hue));
+  --done: var(--accent-fill);
+  --on-accent: #ffffff;
+  --selection: oklch(0.6 calc(0.16 * var(--strength)) var(--hue) / 0.26);
+  --focus: var(--accent-fill);
+  /* Under a link that no colour tells from the text around it. */
+  --link-line: oklch(0.4 0.01 262 / calc(0.45 * (1 - var(--shows))));
+  --sign-light: 0.56;
+  --sign-strong: 0.16;
+  /* How much darker a chip is where all of `--through` shows behind it. */
+  --sign-through: 0.5;
+
+  --danger: #b8342a;
+  --danger-fill: #c0392b;
+  --on-danger: #ffffff;
+
+  /* The row that is chosen, wherever one is: the sidebar, menus, the search. */
+  --chosen: var(--active);
+  --on-chosen: var(--title);
+  /* The same in the sidebar, where `--through` may show what is behind its row. */
+  --on-chosen-through: color-mix(in oklab, var(--text) calc(var(--through) * 400%), var(--on-chosen));
+  --chosen-focus: var(--focus);
+  /* How much of that ink a section's chip takes there. */
+  --chosen-sign: 20%;
+  /* The pages' icons in the sidebar: `inline-flex` shows them. */
+  --icons-in-list: none;
+
+  /* The page's head: its path, icon and title, and how it is saved. What stands
+     there takes the ordinary names; styles.css gives them these. */
+  --head: none;
+  --head-ink: var(--title);
+  --head-path: var(--accent);
+  --head-muted: var(--muted);
+  --head-danger: var(--danger);
+  --head-hover: var(--hover);
+  --head-focus: var(--focus);
+  --head-rule: none;
+  --head-top: 68px;
+  --head-top-under-cover: 40px;
+  --head-bottom: 0px;
+  --head-after: 12px;
+  --size-title: calc(var(--size-text) * 2.375); /* 38 px */
+
+  /* Depth. Three fixed shadows, and nothing that blurs what is behind it. */
+  --sheet-shadow: 0 0 0 1px oklch(0.4 0.01 var(--hue) / 0.07), 0 2px 4px oklch(0.4 0.01 var(--hue) / 0.04), 0 18px 44px oklch(0.4 0.01 var(--hue) / 0.09);
+  --card-shadow: 0 0 transparent;
+  --card-line: var(--border);
+  --card-inset: 0px; /* what the line takes from the room inside a card */
+  /* A subpage's card is its page in small: what is behind its name, and the
+     name's ink, as the page's own head has them. */
+  --card-head: none;
+  --card-head-ink: var(--title);
+  --card-head-room: 3px; /* under the name, inside what is behind it */
+  --card-head-after: 0px; /* from there to the first line */
+  --popup-shadow: 0 0 0 1px oklch(0.4 calc(0.08 * var(--strength)) var(--hue) / 0.1), 0 10px 30px oklch(0.3 calc(0.08 * var(--strength)) var(--hue) / 0.16);
+  --dialog-shadow: 0 0 0 1px oklch(0.4 calc(0.08 * var(--strength)) var(--hue) / 0.1), 0 24px 70px oklch(0.25 calc(0.06 * var(--strength)) var(--hue) / 0.28);
+  --scrim: oklch(0.25 calc(0.03 * var(--strength)) var(--hue) / 0.26);
+
+  /* A task's box, and what stands in one that is under way. */
+  --task: 1.125em;
+  --task-corner: 0.36em;
+  --half-wide: 0.27em;
+  --half-tall: 0.54em;
+  --half-corner: 1px;
+  --half-left: -0.135em;
+
+  /* A callout block's six (FORMAT "Callouts": `|blue` … `|gray`), whole: a box
+     mixes them thin. The snippet for Obsidian has these same ones. */
+  --craft-color-blue: #0071e3;
+  --craft-color-green: #23934f;
+  --craft-color-amber: #d98a04;
+  --craft-color-red: #d9443a;
+  --craft-color-purple: #8a4fd0;
+  --craft-color-gray: #7b7f88;
+  /* One of them as a surface: how much of it a box takes, and what it is mixed into
+     (the page for a block, a card's own tone for a card). A card with a colour has
+     an edge of it too; what came and what went in a change is tinted the same way. */
+  --tint-block: 17%;
+  --tint-card: 12%;
+  --tint-edge: 30%;
+  --tint-came: 20%;
+  --tint-went: 13%;
+  --tint-under-block: var(--bg);
+  --tint-under-card: var(--card);
+  --tint-under-edge: var(--bg);
+
+  /* Notices */
+  --warning-bg: #fff6e0;
+  --warning-border: #ecd290;
+  --error-bg: #fdecec;
+  --error-border: #f1bcbc;
+  --mark: rgba(255, 208, 0, 0.36);
+
+  /* The match ⌘F is at, or what a search result has: the same everywhere */
+  --found: #ffc400;
+  --on-found: #000000;
+
+  /* Code, on --code-bg */
+  --code-comment: #5f6b76;
+  --code-keyword: #9b2393;
+  --code-string: #b3261e;
+  --code-number: #1c40c9;
+  --code-name: #1f6a72;
+  --code-type: #5a35b0;
+
+  /* On and around a picture, the same everywhere */
+  --over-picture: rgba(0, 0, 0, 0.62);
+  --viewer-bg: rgba(18, 18, 20, 0.94);
+  --viewer-text: #ffffff;
+  --viewer-muted: #c9c9ce;
+  --viewer-panel: #2a2a2e;
+}
+
+/* --- Colour ------------------------------------------------------------------- */
+
+/* The window's light is stronger, the page's head is a band of the section's
+   colour, the chosen row is filled, and what stands on the page is raised. */
+[data-look="colour"] {
+  --desk: oklch(0.953 calc(0.008 * var(--strength)) var(--hue));
+  --lit: oklch(calc(0.915 - 0.02 * var(--shows)) calc(0.075 * var(--strength)) var(--hue));
+  --lit-down-to: 540px;
+  --card: var(--bg);
+  /* A chip stands on the lit top of the window too. */
+  --sign-light: 0.54;
+
+  --chosen: var(--accent-fill);
+  --on-chosen: var(--on-accent);
+  --on-chosen-through: var(--on-accent); /* its row is filled: nothing shows through it */
+  --chosen-focus: var(--on-accent);
+  --chosen-sign: 100%;
+
+  /* The light falls from the far corner, away from the words. (How the page is saved
+     stands nearest to it; look.browser.test.tsx measures what is painted there.) */
+  --band-from: oklch(calc(0.36 + 0.11 * var(--shows)) calc(0.15 * var(--strength)) var(--hue));
+  --band-to: oklch(calc(0.255 + 0.13 * var(--shows)) calc(0.13 * var(--strength)) var(--hue));
+  --band-light: oklch(calc(0.52 + 0.1 * var(--shows)) calc(0.15 * var(--strength)) var(--hue) / 0.5);
+  --head: radial-gradient(80% 170% at 100% 0%, var(--band-light), transparent 64%), linear-gradient(150deg, var(--band-from), var(--band-to)) var(--band-from);
+  --head-ink: #ffffff;
+  --head-path: rgba(255, 255, 255, 0.96);
+  --head-muted: rgba(255, 255, 255, 0.96);
+  --head-danger: #ffffff;
+  --head-hover: rgba(255, 255, 255, 0.16);
+  --head-focus: #ffffff;
+  --head-top: 56px;
+  --head-top-under-cover: 30px;
+  --head-bottom: 32px;
+  --head-after: 16px;
+  --size-title: calc(var(--size-text) * 2.5); /* 40 px */
+
+  --sheet-shadow: 0 0 0 1px oklch(0.4 0.01 var(--hue) / 0.07), 0 2px 4px oklch(0.4 0.01 var(--hue) / 0.04), 0 18px 44px oklch(0.4 0.01 var(--hue) / 0.1);
+  --card-shadow: 0 0 0 1px oklch(0.4 0.01 var(--hue) / 0.07), 0 1px 2px oklch(0.4 0.01 var(--hue) / 0.05), 0 8px 20px oklch(0.4 0.01 var(--hue) / 0.07);
+  --card-line: transparent;
+  --card-inset: 1px;
+  --card-head: linear-gradient(150deg, var(--band-from), var(--band-to));
+  --card-head-ink: #ffffff;
+  --card-head-room: 11px;
+  --card-head-after: 10px;
+
+  --task: 1.19em;
+  --task-corner: 50%;
+  --half-wide: 0.56em;
+  --half-tall: 0.56em;
+  --half-corner: 50%;
+  --half-left: 0em;
+}
+
+/* --- Dark, when macOS is ------------------------------------------------------- */
+
+/* The same names, and nothing else in the app knows. On paper it is always light. */
+@media screen and (prefers-color-scheme: dark) {
+  :root,
+  [data-look] {
+    --desk: oklch(0.16 calc(0.008 * var(--strength)) var(--hue));
+    --lit: oklch(0.215 calc(0.03 * var(--strength)) var(--hue));
+    --glass-edge: rgb(255 255 255 / 0.1);
+    --bg: oklch(0.215 calc(0.008 * var(--strength)) var(--hue));
+    --card: oklch(0.262 calc(0.01 * var(--strength)) var(--hue));
+    --popup: oklch(0.275 calc(0.01 * var(--strength)) var(--hue));
+    --button: oklch(0.35 calc(0.012 * var(--strength)) var(--hue));
+    --panel: oklch(0.9 calc(0.02 * var(--strength)) var(--hue) / 0.07);
+    --code-bg: oklch(0.18 calc(0.008 * var(--strength)) var(--hue));
+    --hover: oklch(0.9 calc(0.02 * var(--strength)) var(--hue) / 0.07);
+    --active: oklch(0.9 calc(0.08 * var(--strength)) var(--hue) / 0.14);
+
+    --text: oklch(0.94 calc(0.006 * var(--strength)) var(--hue));
+    --muted: oklch(0.74 calc(0.012 * var(--strength)) var(--hue));
+    --faint: oklch(0.6 calc(0.014 * var(--strength)) var(--hue));
+    --border: oklch(0.3 calc(0.012 * var(--strength)) var(--hue));
+
+    --title: oklch(calc(0.95 - 0.09 * var(--shows)) calc(0.1 * var(--strength)) var(--hue));
+    --accent: oklch(calc(0.86 - 0.04 * var(--shows)) calc(0.11 * var(--strength)) var(--hue));
+    --accent-fill: oklch(calc(0.84 - 0.04 * var(--shows)) calc(0.12 * var(--strength)) var(--hue));
+    --accent-hover: oklch(calc(0.9 - 0.05 * var(--shows)) calc(0.11 * var(--strength)) var(--hue));
+    --on-accent: oklch(0.17 calc(0.03 * var(--strength)) var(--hue));
+    --selection: oklch(0.7 calc(0.14 * var(--strength)) var(--hue) / 0.34);
+    --link-line: oklch(0.9 0.01 262 / calc(0.45 * (1 - var(--shows))));
+    --sign-light: 0.76;
+    --sign-strong: 0.13;
+    --sign-through: 0;
+
+    --danger: #ff7b70;
+
+    --sheet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.05), 0 24px 60px rgba(0, 0, 0, 0.45);
+    /* A card is lighter than the page here, which tells it: no line around it. */
+    --card-line: transparent;
+    --popup-shadow: 0 0 0 1px oklch(0.9 calc(0.05 * var(--strength)) var(--hue) / 0.1), 0 14px 36px rgba(0, 0, 0, 0.5);
+    --dialog-shadow: 0 0 0 1px oklch(0.9 calc(0.05 * var(--strength)) var(--hue) / 0.1), 0 24px 70px rgba(0, 0, 0, 0.6);
+    --scrim: rgba(0, 0, 0, 0.5);
+
+    --craft-color-blue: #0a84ff;
+    --craft-color-green: #3cb469;
+    --craft-color-amber: #e69614;
+    --craft-color-red: #eb5a50;
+    --craft-color-purple: #a069e6;
+    --craft-color-gray: #8e9199;
+    /* Thin on a dark page a colour goes grey, and brown with the page's own tone in
+       it. So a box takes twice as much of it, into a deep tone that has no colour of
+       its own: blue stays blue in every section. And it has no edge: its colour
+       tells it from the page (the same tone under its line and under itself). */
+    --tint-block: 34%;
+    --tint-card: 26%;
+    --tint-edge: var(--tint-card);
+    --tint-came: 25%;
+    --tint-went: 22%;
+    --tint-under-block: oklch(0.16 0 0);
+    --tint-under-card: var(--tint-under-block);
+    --tint-under-edge: var(--tint-under-block);
+
+    --warning-bg: #38301d;
+    --warning-border: #5a4c26;
+    --error-bg: #3d2424;
+    --error-border: #663838;
+    --mark: rgba(255, 208, 0, 0.3);
+
+    --code-comment: #98a3ad;
+    --code-keyword: #fc7bb0;
+    --code-string: #fc8a7c;
+    --code-number: #d6c57a;
+    --code-name: #7bc6b8;
+    --code-type: #c9a9ff;
+  }
+
+  [data-look="colour"] {
+    --desk: oklch(0.155 calc(0.008 * var(--strength)) var(--hue));
+    --lit: oklch(calc(0.25 + 0.05 * var(--shows)) calc(0.085 * var(--strength)) var(--hue));
+    --card: oklch(0.265 calc(0.01 * var(--strength)) var(--hue));
+    --band-from: oklch(calc(0.38 + 0.07 * var(--shows)) calc(0.14 * var(--strength)) var(--hue));
+    --band-to: oklch(calc(0.27 + 0.04 * var(--shows)) calc(0.11 * var(--strength)) var(--hue));
+    --band-light: oklch(calc(0.52 + 0.06 * var(--shows)) calc(0.15 * var(--strength)) var(--hue) / 0.42);
+    --sheet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.05), 0 24px 60px rgba(0, 0, 0, 0.45);
+    /* The chosen row is filled with the colour itself, deep as the page's head, and
+       read in white as there: the pale tone marks have in the dark was chalk on it. */
+    --chosen: oklch(calc(0.46 + 0.04 * var(--shows)) calc(0.15 * var(--strength)) var(--hue));
+    --on-chosen: #ffffff;
+    --on-chosen-through: #ffffff;
+    --chosen-focus: #ffffff;
+    /* Raised by its shade alone: a light line around a card would be an outline. */
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
+    --sign-light: 0.76;
+  }
+}
+
+/* --- What the person asked macOS for -------------------------------------------- */
+
+/* Increase contrast: words and lines nearer the text, and an edge around
+   everything that stands on something. */
+@media screen and (prefers-contrast: more) {
+  :root,
+  [data-look] {
+    --lit: var(--desk);
+    --muted: color-mix(in oklab, var(--text) 86%, var(--bg));
+    --faint: color-mix(in oklab, var(--text) 74%, var(--bg));
+    --border: color-mix(in oklab, var(--text) 55%, var(--bg));
+    --card-line: var(--border);
+    --tint-edge: 30%;
+    --tint-under-edge: var(--bg);
+    --card-shadow: 0 0 transparent;
+    --sheet-shadow: 0 0 0 1px var(--border);
+    --popup-shadow: 0 0 0 1px var(--border);
+    --dialog-shadow: 0 0 0 1px var(--border);
+    --head-path: var(--head-ink);
+    --head-muted: var(--head-ink);
+  }
+}
+
+/* Reduce transparency (`data-solid`: ui/useLook.ts). Nothing in the app is glass,
+   but a page is seen through the shade under a dialog, and a picture through its
+   label. Then through nothing: no shade, and an edge around the dialog. */
+:root[data-solid] {
+  --scrim: transparent;
+  --dialog-shadow: 0 0 0 1px var(--faint), 0 24px 70px rgba(0, 0, 0, 0.3);
+  --over-picture: #000000;
+  --viewer-bg: #121214;
+}
+
+/* --- On paper ------------------------------------------------------------------- */
+
+/* White, with its words in ink: a printer leaves out what is behind them. */
+@media print {
+  :root,
+  [data-look] {
+    --desk: #ffffff;
+    --lit: #ffffff;
+    --bg: #ffffff;
+    --sheet-shadow: none;
+    --card-shadow: 0 0 transparent;
+    --card-line: var(--border);
+    --head: none;
+    --card-head: none;
+    --card-head-ink: var(--title);
+    --card-head-room: 3px;
+    --card-head-after: 0px;
+    --head-ink: var(--title);
+    --head-path: var(--accent);
+    --head-muted: var(--muted);
+    --head-danger: var(--danger);
+  }
+
+  /* The band is a line under the title (paper.css). */
+  [data-look="colour"] {
+    --head-rule: 2px solid var(--accent-fill);
+  }
+}
+
+/* The ring is for the keyboard (ui/useFocusRing.ts). */
+:root[data-pointer] {
+  --focus: transparent;
+  --chosen-focus: transparent;
+  --head-focus: transparent;
+}
+
+/* --- Room and type: the same in both looks ---------------------------------------- */
+
+:root {
+  /* The page's column, and what is left and right of it: left is where a block's
+     handle sits. Everything on the page starts at --page-left. */
+  --sidebar: 260px;
+  --column: 640px;
+  --page-left: 72px;
+  --page-right: 72px;
+  /* The desk around the sheet. Above it is room for Back and Forward where there
+     is none beside it (styles.css). */
+  --around: 22px;
+  --above: 50px;
+  --radius: 12px;
+  --radius-small: 7px;
+  --radius-sheet: 22px;
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-code: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  --size-ui: 13px;
+  --size-small: 12px;
+  --size-dialog-title: 17px;
+  --size-search: 17px;
+  /* The page's: all of them follow --size-text, so one number enlarges a page. */
+  --size-text: 16px;
+  --line-text: 1.58;
+  --size-heading-1: calc(var(--size-text) * 1.75); /* 28 px */
+  --size-heading-2: calc(var(--size-text) * 1.3125); /* 21 px */
+  --size-heading-3: calc(var(--size-text) * 1.0625); /* 17 px */
+}
+
+/* Next to another window: less room around the text, not less text. */
+@media (max-width: 900px) {
+  :root {
+    --sidebar: 220px;
+    --page-left: 44px;
+    --page-right: 24px;
+    --around: 8px;
+    --radius-sheet: 18px;
+  }
+
+  :root,
+  [data-look] {
+    --head-top: 44px;
+    --head-top-under-cover: 30px;
+    --size-title: calc(var(--size-text) * 2); /* 32 px */
+  }
+
+  [data-look="colour"] {
+    --head-top: 40px;
+    --head-bottom: 26px;
+  }
+}
+
+/* The paper has margins of its own. */
+@media print {
+  :root {
+    --page-left: 28px;
+    --page-right: 28px;
+  }
+}
+
+/* Nothing moves and nothing blurs: no transition, no animation (Crepe's caret
+   faded in and out sixty times a second for as long as the page had the
+   keyboard), nothing behind frosted glass. The owner's wish for the GPU
+   (docs/PLAN.md, Phase 10); src/look.browser.test.tsx keeps watch. */
+*,
+*::before,
+*::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}

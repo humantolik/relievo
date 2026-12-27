@@ -1,0 +1,19 @@
+/* A selected image or rule is outlined, so it shows that it is selected:
+   Backspace removes it, and typing goes into a new line after it
+   (selectedBlocks.ts). */
+.milkdown .milkdown-image-block.selected,
+.milkdown .ProseMirror hr.ProseMirror-selectednode {
+  outline: 2px solid var(--accent-fill);
+  outline-offset: 2px;
+  border-radius: 14px;
+}
+
+/* The outline says it: Crepe's tint over the picture changed its colours, put a band
+   behind the caption, and took the click that opens a web picture (images.ts). */
+.milkdown .ProseMirror .milkdown-image-block.selected > :is(.image-edit, .image-wrapper)::before {
+  content: none;
+}
+
+.milkdown .ProseMirror .milkdown-image-block.selected:not(:has(input:focus)) *::selection {
+  background: transparent;
+}

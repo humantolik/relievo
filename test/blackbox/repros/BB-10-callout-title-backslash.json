@@ -1,0 +1,14 @@
+{
+  "title": "a callout title that ends in two spaces shows no backslash after an edit",
+  "fixed": "2026-12-01, branch roundtrip-edits: was an expected failure (docs/blackbox-report-2026-11-24.md)",
+  "vault": "help",
+  "obsidian": false,
+  "actions": [
+    {
+      "op": "type",
+      "page": "Obsidian Help/Editing and formatting/Views and editing mode.md",
+      "where": "end",
+      "text": "qzrtenx"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+/* The rows of a page's properties (Properties.tsx); the panel they are in is in
+   styles.css. */
+.properties dd pre {
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-family: var(--font-code);
+  font-size: var(--size-small);
+}
+
+.properties dd img {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+/* The items of a list, a tag among them: apart from each other, and from a text
+   that has commas. */
+.properties .property-item {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 6px 2px 0;
+  padding: 0 7px;
+  border-radius: var(--radius-small);
+  background: var(--active);
+  overflow-wrap: anywhere;
+}
+
+.properties :is(.property-nothing, .properties-why) {
+  color: var(--muted);
+}
+
+.properties .properties-why {
+  margin: 6px 0 0;
+}
+
+.properties dd .link-button {
+  margin: -2px 0 -2px 6px;
+  /* No part of what is copied from here. */
+  -webkit-user-select: none;
+  user-select: none;
+}

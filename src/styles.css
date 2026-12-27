@@ -1,0 +1,1256 @@
+/* The window: sidebar, page header, notices, menus and dialogs. Colours,
+   sizes and fonts come from look.css. */
+@import "./look.css";
+@import "./page.css";
+@import "./page-width.css";
+@import "./popups.css";
+@import "./paper.css";
+
+:root {
+  font-family: var(--font);
+  font-size: var(--size-ui);
+  line-height: 1.38;
+  color: var(--text);
+  /* The top of the desk: the title bar has it too (ui/useWindowColour.ts). */
+  background: var(--lit);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* macOS's glass stands behind the sidebar (ui/useGlass.ts): the window paints
+   nothing itself, the sidebar's own paint is thinned, and the pane stays whole. */
+:root[data-glass] {
+  --through: 0.2;
+  background: none;
+}
+
+/* The wallpaper's own picture stands there, softened and as light as the window (Rust:
+   wallpaper.rs): an ordinary background of the sidebar, laid where the desktop has it. It
+   shows more than glass may (`--through`, which what is read is stronger by): it is never
+   darker or lighter than the window by more than that would be. */
+:root[data-still] {
+  --through: 0.2;
+  --veil: 50%;
+}
+
+:root[data-still] .sidebar:not(.over) {
+  background:
+    linear-gradient(90deg, transparent calc(100% - 1px), var(--glass-edge) 0),
+    var(--sidebar-bg),
+    var(--still-picture) var(--still-at) / var(--still-size) no-repeat var(--desk);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* For a screen reader alone. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Where the keyboard is: a ring, always. Inside the edge where the next thing
+   would cover it. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* What stands on a chosen row, or in the page's head, has the ordinary names;
+   there they are what is read on that. So a new thing in either is right in both
+   looks. (`.chosen`: for a row of a list that has no other sign.) */
+.tree-row.active,
+.contents-row[aria-current],
+.move-target.picked,
+.search-row[aria-selected="true"],
+.page-picker-option[aria-selected="true"],
+.chosen {
+  --text: var(--on-chosen);
+  --muted: var(--on-chosen);
+  --faint: var(--on-chosen);
+  --title: var(--on-chosen);
+  --danger: var(--on-chosen);
+  --focus: var(--chosen-focus);
+  --hover: color-mix(in oklab, var(--on-chosen) 10%, transparent);
+  background: var(--chosen);
+  color: var(--text);
+}
+
+:is(.tree-row, .row-menu, .move-target, .row-menu-popup button):focus-visible {
+  outline-offset: -2px;
+}
+
+/* The window is one desk, with no line between the sidebar and the page: the
+   page, a sheet, is the only other thing on it. Its two halves paint it each for
+   itself, the same light from the same top, so the sidebar's can be thinned
+   alone (look.css, `--through`); the window itself paints nothing. */
+.app {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+.app.welcome,
+.editor-pane {
+  background: var(--window);
+}
+
+/* Sidebar */
+
+.sidebar {
+  --muted: var(--muted-through);
+  --on-chosen: var(--on-chosen-through);
+  width: var(--sidebar);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--sidebar-bg);
+}
+
+.sidebar[hidden] {
+  display: none;
+}
+
+/* A narrow window: over the page while it is asked for (ui/useSidebar.ts). */
+.sidebar.over {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  width: min(300px, 85vw);
+  background: var(--window);
+  box-shadow: var(--popup-shadow);
+}
+
+/* Its edge, to drag (ui/SidebarEdge.tsx): on both sides of the line it is, taking
+   no room. */
+.sidebar-edge {
+  position: relative;
+  z-index: 6;
+  flex: 0 0 8px;
+  margin: 0 -4px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.sidebar-edge:focus-visible {
+  outline-offset: -3px;
+}
+
+.edge-dragging,
+.edge-dragging * {
+  cursor: col-resize !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+/* What the sidebar says, while it isn't there (Sidebar.tsx). */
+.corner-notes {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 8;
+  display: flex;
+  align-items: flex-start;
+  max-width: min(420px, calc(100% - 24px));
+  background: var(--popup);
+  border-radius: var(--radius);
+  box-shadow: var(--popup-shadow);
+}
+
+.sidebar.over .sidebar-header {
+  padding-left: 14px;
+}
+
+.corner-notes:not(:has(p)) {
+  display: none;
+}
+
+.corner-notes .sidebar-note {
+  border: 0;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px 6px 16px;
+}
+
+.workspace-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-button,
+.link-button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--radius-small);
+  padding: 2px 6px;
+  color: var(--muted);
+}
+
+/* An icon in a square of its own; the ones drawn as a letter centre the same. */
+.icon-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.icon-button:hover,
+.link-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.tree {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 8px;
+}
+
+.tree-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  min-height: 30px;
+}
+
+.tree-item {
+  position: relative;
+}
+
+.tree-row:hover:not(.active) {
+  background: var(--hover);
+}
+
+.tree-row.active .row-title {
+  font-weight: 650;
+}
+
+/* A section, and its sign: a chip in its colour, whichever page is open. */
+.tree-row[aria-level="1"] .row-title {
+  font-weight: 550;
+}
+
+.tree-row[aria-level="1"].active .row-title {
+  font-weight: 650;
+}
+
+.section-sign {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin: 0 5px 0 5px;
+  border-radius: 3.5px;
+  background: var(--sign);
+  cursor: pointer;
+}
+
+.tree-row.active .section-sign {
+  background: color-mix(in oklab, var(--on-chosen) var(--chosen-sign), var(--sign));
+}
+
+/* The pages inside a section stand further in, under its name: that says whose
+   they are, and no line is drawn beside them. */
+
+/* The arrow of a row with subpages: always there, big, and as dark as the
+ * names (the owner, Phase 3; kept in the new look, 2026-12-22). */
+.disclosure {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.disclosure svg.open {
+  transform: rotate(90deg);
+}
+
+.disclosure:not(.empty):hover {
+  background: var(--hover);
+}
+
+.disclosure.empty {
+  cursor: default;
+}
+
+.row-title {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 5px 6px 5px 4px;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What tells two pages of one name apart (lib/twins.ts). */
+.twin-mark {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tree-row > .twin-mark {
+  flex: none;
+  padding-right: 6px;
+}
+
+/* (The name takes only the room it needs, for its mark to stand beside it.) */
+.tree-row .row-title:has(+ .twin-mark) {
+  flex: 0 1 auto;
+  padding-right: 4px;
+}
+
+.tree-row:is(:hover, :focus-within, .active, .menu-open) > .twin-mark:not(:last-child) {
+  padding-right: 30px;
+}
+
+/* The page's icon, before its name (FORMAT `icon`). The list shows names, and a
+   section its colour, which its icon gives: `--icons-in-list` (look.css) brings
+   the icons back. */
+.row-icon {
+  flex-shrink: 0;
+  display: var(--icons-in-list);
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  margin-left: 2px;
+  cursor: pointer;
+}
+
+.row-icon img {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+/* A name runs to the edge, and makes room for the ⋯ while that shows. */
+.tree-row:is(:hover, :focus-within, .active, .menu-open) .row-title:not(:last-child, :has(+ .twin-mark)) {
+  padding-right: 30px;
+}
+
+.tree-row:not(.active) .row-title.folder {
+  color: var(--muted);
+}
+
+.sidebar-note {
+  color: var(--muted);
+  padding: 8px;
+  margin: 0;
+}
+
+
+/* Editor */
+
+.editor-pane {
+  /* The pane's width where Back and Forward stand beside the sheet: its own and 110 px
+     at each side; and how tall the strip is that they stand on where it has less. */
+  --beside: calc(var(--page-left) + var(--column) + var(--page-right) + 220px);
+  --strip: 44px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+/* The page: a sheet with its own edges, as tall as the window at least. Back and
+   Forward stand beside it where the pane has 110 px there (`--beside`), else on a
+   strip above it (ui/EditorPane.css). (A percentage here is of the pane's width, and a difference times 999
+   a yes or no; what the sheet doesn't have above, it has inside below.) */
+.page {
+  box-sizing: content-box;
+  max-width: calc(var(--page-left) + var(--column) + var(--page-right));
+  min-height: calc(100% - var(--above) - 22px);
+  margin: calc(clamp(22px, (var(--beside) - 100%) * 999, var(--above)) - clamp(0px, (var(--beside) - 100%) * 999, var(--strip))) auto 22px;
+  padding-bottom: clamp(0px, (100% - var(--beside)) * 999, var(--above) - 22px);
+  border-radius: var(--radius-sheet);
+  background: var(--bg);
+  box-shadow: var(--sheet-shadow);
+}
+
+/* Nothing is open: there is no sheet, only what the desk says. */
+.page.none {
+  background: none;
+  box-shadow: none;
+}
+
+@media (max-width: 900px) {
+  .page {
+    max-width: none;
+    margin: calc(var(--above) - var(--strip)) var(--around) var(--around);
+    min-height: calc(100% - var(--above) - var(--around));
+    padding-bottom: 0;
+  }
+}
+
+/* The cover (FORMAT `cover`): the top of the sheet, from edge to edge. Its room is
+   there before the picture is. */
+.page-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--panel);
+  object-fit: cover;
+}
+
+.page-cover[hidden] {
+  display: none;
+}
+
+/* The head: where the page is, its icon and title, and how it is saved. */
+.page-header {
+  --text: var(--head-ink);
+  --title: var(--head-ink);
+  --accent: var(--head-path);
+  --muted: var(--head-muted);
+  --faint: var(--head-muted);
+  --danger: var(--head-danger);
+  --hover: var(--head-hover);
+  --focus: var(--head-focus);
+  position: relative;
+  display: flow-root;
+  padding: var(--head-top) var(--page-right) var(--head-bottom) var(--page-left);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--head);
+  color: var(--text);
+}
+
+.page-cover:not([hidden]) + .page-header {
+  --head-top: var(--head-top-under-cover);
+  border-radius: 0;
+}
+
+/* Where the page is, is said by the sidebar's chosen row and by the section's
+   colour: no label stands over a title. A screen reader still reads it. */
+.page-path {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.page-title {
+  color: var(--title);
+  font-size: var(--size-title);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.026em;
+  margin: 0;
+  overflow-wrap: anywhere;
+  /* No word is left alone on its last line. */
+  text-wrap: balance;
+}
+
+/* Over the title's right end, so that the title has the whole line. */
+.save-status {
+  position: absolute;
+  top: calc(var(--head-top) - 24px);
+  right: var(--page-right);
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 18px;
+  text-align: right;
+}
+
+.save-status.error {
+  color: var(--danger);
+}
+
+/* What is said about the page: over its text once it is scrolled. Below the row
+   menu and the dialogs. In a very small window it scrolls itself. */
+.page-messages {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flow-root;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.page-messages > .page-note:last-child {
+  margin-bottom: 8px;
+}
+
+.page-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px var(--page-right) 0 var(--page-left);
+  padding: 5px 5px 5px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+}
+
+.page-note .banner-note {
+  flex: 1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.empty-state {
+  margin: 24vh 0 0;
+  padding: 0 var(--page-right) 0 var(--page-left);
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty-state p {
+  margin: 0 0 16px;
+}
+
+/* What there is to say, under the title. Of what can wait, one thing at a time:
+   a question or a hint comes when nothing above it waits for an answer. */
+.page-notices {
+  display: flow-root;
+}
+
+.page-notices.waiting > .banner.info:not(.read-only),
+.page-notices > .banner:has(button) ~ .banner.info:not(.read-only) {
+  display: none;
+}
+
+.banner {
+  margin: 12px var(--page-right) 12px var(--page-left);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid;
+}
+
+.banner p {
+  margin: 0 0 8px;
+}
+
+.banner.warning {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+
+.banner.error {
+  background: var(--error-bg);
+  border-color: var(--error-border);
+}
+
+/* One quiet line: the words, then the answers. */
+.banner.info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 8px 8px 14px;
+  background: var(--panel);
+  border-color: transparent;
+}
+
+.banner.info p {
+  flex: 1 1 240px;
+  margin: 0;
+}
+
+.banner.info p.error {
+  flex-basis: 100%;
+}
+
+.banner-detail {
+  display: block;
+  color: var(--muted);
+}
+
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* A button. The filled one is the answer the app would give. */
+:is(.banner-actions, .dialog-actions, .size-choice, .trash-item) button,
+.note-action,
+button.primary {
+  min-height: 28px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--button);
+  cursor: pointer;
+}
+
+:is(.banner-actions, .dialog-actions, .size-choice, .trash-item) button:hover:not(:disabled),
+.note-action:hover {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+
+:is(.banner-actions, .dialog-actions, .size-choice, .trash-item) button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+:is(.banner-actions, .dialog-actions, .app) button.primary {
+  border-color: transparent;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-weight: 500;
+}
+
+:is(.banner-actions, .dialog-actions, .app) button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.dialog-actions button.primary.danger {
+  background: var(--danger-fill);
+  color: var(--on-danger);
+}
+
+.banner-note {
+  color: var(--muted);
+  font-size: var(--size-small);
+  margin: 8px var(--page-right) 0 var(--page-left);
+}
+
+.banner .banner-note {
+  margin: 8px 0 0;
+}
+
+.properties {
+  margin: var(--head-after) var(--page-right) 0 var(--page-left);
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.properties summary {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: fit-content;
+  margin-left: -5px;
+  padding-right: 4px;
+  border-radius: 4px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.properties summary::-webkit-details-marker {
+  display: none;
+}
+
+.properties summary svg {
+  width: 14px;
+  height: 14px;
+}
+
+.properties[open] summary svg {
+  transform: rotate(90deg);
+}
+
+.properties :is(dl, pre) {
+  margin: 6px 0 0;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-family: inherit;
+  font-size: var(--size-ui);
+}
+
+.properties pre {
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.properties dl > div {
+  display: flex;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.properties dt {
+  flex: 0 0 104px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.properties dd {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  color: var(--text);
+}
+
+/* 20 px to the first line: a line has 4 px of its own above it. */
+.editor-host {
+  margin-top: 16px;
+}
+
+.editor-host .milkdown {
+  background: transparent;
+}
+
+/* A block scrolled to (menuReveal.ts) keeps clear of the window's edge. */
+.editor-host .ProseMirror > * {
+  scroll-margin-bottom: 40px;
+}
+
+/* While an added picture's file is stored (src/editor/pictures.ts). */
+.relievo-adding-picture {
+  display: block;
+  color: var(--muted);
+}
+
+/* Syntax kept exactly as written (src/editor/syntax/verbatim.ts), shown as
+   its source until it gets its own display. */
+.editor-host .verbatim {
+  white-space: pre-wrap;
+}
+
+/* A footnote's mark without its footnote is text in the file (footnoteMarks.ts). */
+.editor-host sup.without-footnote {
+  font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+.editor-host sup.without-footnote::before {
+  content: "[^";
+}
+.editor-host sup.without-footnote::after {
+  content: "]";
+}
+
+.editor-host .verbatim-charRef,
+.editor-host .verbatim-footnote {
+  color: var(--muted);
+}
+
+/* Math (src/editor/syntax/math.ts): its source in monospace until a
+   renderer comes. */
+.editor-host .verbatim-math,
+.editor-host .math-block {
+  font-family: var(--font-code);
+  font-size: 0.9em;
+}
+
+.editor-host .math-block {
+  background: var(--panel);
+  border-radius: var(--radius-small);
+  padding: 8px 12px;
+  white-space: pre-wrap;
+}
+
+/* ==Highlight== (src/editor/syntax/highlight.ts). */
+.editor-host mark.highlight {
+  background: var(--mark);
+  color: inherit;
+  border-radius: 2px;
+}
+
+/* Welcome */
+
+.welcome {
+  align-items: center;
+  justify-content: center;
+}
+
+/* A small sheet on the desk. */
+.welcome-card {
+  width: min(460px, calc(100vw - 48px));
+  padding: 56px 40px 48px;
+  border-radius: var(--radius-sheet);
+  background: var(--bg);
+  box-shadow: var(--sheet-shadow);
+  text-align: center;
+}
+
+.welcome-card h1 {
+  margin: 0 0 10px;
+  color: var(--title);
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.026em;
+}
+
+.welcome-card p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 24px;
+}
+
+.welcome-card p.error {
+  margin: 20px 0 0;
+  color: var(--danger);
+  font-size: var(--size-ui);
+}
+
+.welcome button.primary {
+  min-height: 34px;
+  padding: 6px 18px;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.recovery {
+  margin-bottom: 24px;
+}
+
+.recovery-list {
+  list-style: none;
+  margin: 0 0 4px;
+  padding: 0;
+}
+
+.recovery-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--warning-border);
+}
+
+.recovery-folder,
+.recovery-time {
+  color: var(--muted);
+}
+
+/* Dragging a row among its siblings (src/ui/rowDrag.ts). */
+
+.row-dragging,
+.row-dragging * {
+  cursor: grabbing !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+.tree-row.dragged {
+  opacity: 0.45;
+}
+
+/* The page it would go inside, or the whole list for the top level. */
+.tree-row.drop-inside,
+.tree.drop-top {
+  background-color: var(--selection);
+  outline: 2px solid var(--accent-fill);
+  outline-offset: -2px;
+}
+
+/* On top of the rows, taking no room, so showing it moves nothing under the
+   pointer: at the top of the row it lands before, or the bottom of the last row
+   of its level, below that row's subpages. */
+.drop-line {
+  position: absolute;
+  right: 2px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: var(--accent-fill);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Page actions (src/ui/Sidebar.tsx): "⋯" on a row, shown on hover, on the
+   open page's row and when focused by keyboard. */
+
+.row-menu {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 24px;
+  height: 22px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.tree-row:hover .row-menu,
+.tree-row.active .row-menu,
+.tree-row.menu-open .row-menu,
+.row-menu:focus-visible {
+  opacity: 1;
+}
+
+.row-menu:hover,
+.tree-row.menu-open .row-menu {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.row-menu-popup {
+  position: fixed;
+  z-index: 20;
+  min-width: 170px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.row-menu-popup button {
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.row-menu-popup button[data-keys]::after {
+  content: attr(data-keys);
+  margin-left: auto;
+  padding-left: 16px;
+  color: var(--muted);
+}
+
+
+.row-menu-popup button.danger,
+.trash-dialog .danger {
+  color: var(--danger);
+}
+
+.sidebar-footer .link-button {
+  padding: 2px 5px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  font-size: var(--size-small);
+}
+
+.sidebar-footer .link-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sidebar-footer {
+  container: footer / inline-size;
+  padding: 8px;
+}
+
+.sidebar-footer > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* A narrow sidebar: the words are enough. */
+@container footer (max-width: 232px) {
+  .sidebar-footer .link-button svg {
+    display: none;
+  }
+}
+
+.ops-note,
+.standing-notes,
+.working-note {
+  margin: 4px 8px 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  font-size: var(--size-small);
+}
+
+.standing-notes .sidebar-note {
+  padding: 2px 0;
+}
+
+/* (Lines of a file, any path among them.) */
+.standing-notes {
+  overflow-wrap: anywhere;
+}
+
+/* Dialogs (src/ui/Dialogs.tsx) */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 16vh;
+  background: var(--scrim);
+}
+
+.dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: 72vh;
+  overflow-y: auto;
+  padding: 20px;
+  background: var(--popup);
+  border-radius: 16px;
+  box-shadow: var(--dialog-shadow);
+  outline: none;
+}
+
+.dialog-title {
+  color: var(--title);
+  font-size: var(--size-dialog-title);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.dialog-text {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.dialog-text.muted {
+  color: var(--muted);
+}
+
+.dialog-working {
+  margin: 10px 0 0;
+}
+
+.dialog-details {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+
+.dialog-details li {
+  margin: 0 0 4px;
+}
+
+.dialog-input {
+  width: 100%;
+  font: inherit;
+  padding: 6px 9px;
+  border: 1px solid var(--faint);
+  border-radius: var(--radius-small);
+  outline: none;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.dialog-input:focus {
+  border-color: var(--accent-fill);
+  box-shadow: 0 0 0 1px var(--accent-fill);
+}
+
+.dialog-error {
+  color: var(--danger);
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* A name another folder's page has (BB-11): the name field with its button,
+   then the other answers. */
+.dialog-actions.same-name-row {
+  margin-top: 10px;
+}
+
+.same-name-row .dialog-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.dialog-actions.same-name-choices {
+  flex-wrap: wrap;
+}
+
+.move-targets {
+  max-height: 46vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  margin: 0 -8px;
+}
+
+.move-target {
+  border: 0;
+  background: none;
+  text-align: left;
+  min-height: 30px;
+  padding: 5px 10px;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.move-target:hover:not(:disabled, .picked) {
+  background: var(--hover);
+}
+
+.move-target:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.move-target.top-level {
+  font-weight: 600;
+}
+
+.move-dialog .dialog-input {
+  margin-bottom: 10px;
+}
+
+/* The name of a part of the list (the places used last, and all of them): the rows
+   don't say which they are, so plain small words do (docs/look.md, "What we don't do", 1). */
+.move-part {
+  padding: 8px 10px 2px;
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 16px;
+}
+
+.move-none {
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--muted);
+}
+
+.move-note {
+  color: var(--muted);
+  font-weight: normal;
+}
+
+.trash-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.trash-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+}
+
+.trash-what {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+/* A name that can be looked into is a button, and reads as the name it is. */
+.trash-item button.trash-name {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.trash-item button.trash-name:hover:not(:disabled) {
+  background: none;
+}
+
+.trash-name svg {
+  width: 12px;
+  height: 12px;
+  margin-left: 5px;
+  color: var(--faint);
+  vertical-align: -1.5px;
+}
+
+.trash-name:hover svg,
+.trash-name[aria-expanded="true"] svg {
+  color: var(--text);
+}
+
+.trash-name[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+.trash-question {
+  margin-top: 8px;
+}
+
+.trash-question .dialog-actions {
+  margin-top: 8px;
+}
+
+.trash-along,
+.trash-meta {
+  color: var(--muted);
+}
+
+.trash-meta {
+  font-size: var(--size-small);
+  margin-top: 2px;
+}
+
+/* A line break in a table cell (src/editor/syntax/cellBreaks.ts): the <br>
+   inside draws it; the file keeps the <br> as written. */
+.editor-host .cell-break {
+  display: inline;
+}
+
+/* Empty Trash… sits apart from Done, on the left. */
+.trash-dialog .dialog-actions .empty-trash {
+  margin-right: auto;
+}

@@ -1,0 +1,15 @@
+/* A link to what isn't in the notebook (missingLinks.ts): the second text's grey
+   with a dotted line, always there, so it isn't told by colour alone. A lone one
+   is a card, which says so itself (subpageCards.css). */
+.milkdown .ProseMirror :not(.subpage-card) > :is(a:has(.missing-link), .wikilink.missing-link),
+.milkdown .ProseMirror :not(.subpage-card) > .missing-link a {
+  color: var(--missing-ink, var(--muted));
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+/* On a mark, or in a table's first row, that grey is too pale: there the dotted
+   line says it alone. */
+.milkdown .ProseMirror :is(mark, th, a:has(mark), .wikilink:has(mark)) {
+  --missing-ink: var(--text);
+}

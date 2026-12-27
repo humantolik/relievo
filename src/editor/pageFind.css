@@ -1,0 +1,13 @@
+/* What ⌘F or a search result found on the page (pageFind.ts). Colours come from
+   look.css; nothing of it is on paper. */
+@media screen {
+  ::highlight(relievo-find) {
+    background-color: var(--mark);
+    color: var(--text); /* a link's blue is too dim on it in the dark look */
+  }
+
+  ::highlight(relievo-find-current) {
+    background-color: var(--found);
+    color: var(--on-found);
+  }
+}

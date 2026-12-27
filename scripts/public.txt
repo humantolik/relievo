@@ -1,0 +1,33 @@
+# What the public repository holds (scripts/export.mjs). Nothing else goes. A line that ends
+# in / takes all of a folder, new files too: read `git diff --stat` since the last export.
+# `-` takes something back out.
+.gitattributes
+.gitignore
+FORMAT.md
+LICENSE
+README.md
+THIRD-PARTY-NOTICES.txt
+docs/ARCHITECTURE.md
+docs/connector.md
+docs/history.md
+docs/licenses/
+docs/look.md
+docs/pictures/
+docs/proposals.md
+docs/search.md
+fixtures/
+index.html
+mcp/
+package.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+sample-workspace/
+scripts/
+src/
+src-tauri/
+test/
+- test/blackbox/RESULTS.md
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
+vitest.config.ts

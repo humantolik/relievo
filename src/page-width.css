@@ -1,0 +1,44 @@
+/* A wide page (Settings, ⌘K; ui/usePageWidth.ts): the sheet has the window's width, up
+   to where a table stops gaining from it. Text keeps a line that can be read. So a page
+   has two right edges and no more: the text's, and the sheet's, which columns, cards of
+   subpages, a table that asks for more than the text has, and a grid of several photos
+   go to (`.takes-room`: editor/tableLook.ts, editor/callouts/layout.ts).
+
+   Not in a window of 900 px and less, where every page has all of it already, and not on
+   paper. */
+
+@media screen and (min-width: 901px) {
+  :root[data-wide] {
+    --column: 720px;
+    --wide: 1200px;
+    --sheet: calc(var(--page-left) + var(--wide) + var(--page-right));
+  }
+
+  [data-wide] .editor-pane {
+    --beside: calc(var(--sheet) + 220px);
+  }
+
+  [data-wide] .page {
+    max-width: min(var(--sheet), 100% - 2 * var(--around));
+  }
+
+  [data-wide] .milkdown .ProseMirror > :where(:not(.takes-room, .callout[data-callout="columns"], .subpage-card)) {
+    box-sizing: border-box;
+    max-width: var(--column);
+  }
+
+  /* (Each photo has its gap on its right, past the edge: layout.css.) */
+  [data-wide] .milkdown .ProseMirror > .callout[data-callout="gallery"]:not(.takes-room) {
+    max-width: calc(var(--column) + var(--gap));
+  }
+
+  [data-wide] :is(.page-title, .page-messages, .page-notices, .properties, .backlinks) {
+    max-width: var(--column);
+  }
+
+  /* As tall as on a normal page. */
+  [data-wide] .page-cover {
+    aspect-ratio: auto;
+    height: 314px;
+  }
+}

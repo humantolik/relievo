@@ -1,0 +1,289 @@
+/* Part 1 of Phase 4: how callouts look (view.ts, fold.ts): thin tints, no blur,
+   no motion. Colours, type, depth and rings are the look's (docs/look.md), and a
+   box mixes the callout's own colour thin into the surface it stands for, so the
+   same rules work in both looks, light and dark. */
+
+/* The look a callout has before its type or colour says otherwise. Zero
+   specificity: palette.css's colours come first. Set on every callout, so one
+   inside another doesn't take the outer one's colour. */
+:where(.callout) {
+  --callout-color: var(--craft-color-gray);
+}
+
+/* Obsidian's types. */
+:where(.callout:is([data-callout="note"], [data-callout="info"], [data-callout="todo"], [data-callout="abstract"], [data-callout="summary"], [data-callout="tldr"])) {
+  --callout-color: var(--craft-color-blue);
+}
+:where(.callout:is([data-callout="tip"], [data-callout="hint"], [data-callout="important"], [data-callout="success"], [data-callout="check"], [data-callout="done"])) {
+  --callout-color: var(--craft-color-green);
+}
+:where(.callout:is([data-callout="question"], [data-callout="help"], [data-callout="faq"], [data-callout="warning"], [data-callout="caution"], [data-callout="attention"])) {
+  --callout-color: var(--craft-color-amber);
+}
+:where(.callout:is([data-callout="failure"], [data-callout="fail"], [data-callout="missing"], [data-callout="danger"], [data-callout="error"], [data-callout="bug"])) {
+  --callout-color: var(--craft-color-red);
+}
+:where(.callout[data-callout="example"]) {
+  --callout-color: var(--craft-color-purple);
+}
+
+/* The box. `--callout-x` is its side padding, `--callout-gutter` the room left
+   of the text for the chevron and the icon, `--callout-buttons` the room the
+   first line leaves at its right end for the other buttons. */
+.milkdown .ProseMirror .callout {
+  --callout-x: 0px;
+  --callout-y: 0px;
+  --callout-gutter: 0px;
+  --callout-line: calc(1em * var(--line-text) + 8px);
+  /* Its marks: a little of the text's colour in them, so they are clear in both
+     looks. (Not mixed in oklch: the text isn't a pure grey, and amber went red.) */
+  --callout-ink: color-mix(in oklab, var(--callout-color) 85%, var(--text));
+  position: relative;
+  box-sizing: border-box;
+  margin: 8px 0;
+  padding: var(--callout-y) var(--callout-x) var(--callout-y) calc(var(--callout-x) + var(--callout-gutter));
+  border-radius: var(--radius);
+}
+
+.milkdown .ProseMirror[contenteditable="true"] .callout {
+  --callout-buttons: 28px;
+}
+
+.milkdown .ProseMirror .callout::before {
+  content: none;
+}
+
+/* The box has its own room at the end; a last block's margin made it
+   heavier below than above. */
+.milkdown .ProseMirror .callout > :last-child {
+  margin-bottom: 0;
+}
+
+/* As far under the title or Properties as a first line's letters are: this
+   margin and .editor-host's, 16 px, are one. */
+.milkdown .ProseMirror > .callout:first-child,
+.milkdown .ProseMirror > .prosemirror-virtual-cursor:first-child + .callout {
+  margin-top: 20px;
+}
+
+.milkdown .ProseMirror .callout.is-collapsible {
+  --callout-gutter: 24px;
+}
+
+/* A card: a small sheet on the page; one with a colour (palette.css) is tinted
+   with it, and its edge is too. */
+.milkdown .ProseMirror .callout[data-callout="card"] {
+  --callout-x: calc(18px - var(--card-inset));
+  --callout-y: calc(12px - var(--card-inset));
+  border: 1px solid var(--card-line);
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+}
+
+.milkdown .ProseMirror > .callout[data-callout="card"] {
+  margin: 14px 0;
+}
+
+.milkdown .ProseMirror .callout[data-callout="card"]:is([data-callout-metadata="blue" i], [data-callout-metadata="green" i], [data-callout-metadata="amber" i], [data-callout-metadata="red" i], [data-callout-metadata="purple" i], [data-callout-metadata="gray" i]) {
+  border-color: color-mix(in oklab, var(--callout-color) var(--tint-edge), var(--tint-under-edge));
+  background: color-mix(in oklab, var(--callout-color) var(--tint-card), var(--tint-under-card));
+  box-shadow: none;
+}
+
+/* A colored block: only its background. */
+.milkdown .ProseMirror .callout[data-callout="block"] {
+  --callout-x: 18px;
+  --callout-y: 9px;
+  background: color-mix(in oklab, var(--callout-color) var(--tint-block), var(--tint-under-block));
+}
+
+.milkdown .ProseMirror > .callout[data-callout="block"] {
+  margin: 12px 0;
+}
+
+/* Obsidian's types and unknown ones: an icon in the type's colour before the
+   title, and the text set in under it. No bar beside them. */
+.milkdown .ProseMirror .callout.callout-other {
+  --callout-x: 0px;
+  --callout-gutter: 26px;
+  border-radius: 0;
+}
+
+.milkdown .ProseMirror .callout.callout-other.is-collapsible {
+  --callout-gutter: 48px;
+}
+
+
+/* Selected as a whole (its handle pressed, or just dropped). */
+.milkdown .ProseMirror .callout.ProseMirror-selectednode {
+  outline: 2px solid var(--accent-fill);
+  outline-offset: 2px;
+}
+
+/* The header: `--callout-line` high for a title of one line. A setext header is
+   a heading in Markdown; here it is a title as any other. */
+.milkdown .ProseMirror .callout > .callout-header {
+  margin: 0;
+  padding: 4px 0;
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: inherit;
+  line-height: var(--line-text);
+}
+
+/* The space after the marker isn't part of what a title looks like: the text
+   starts where the body's does (0.246 em is SF Pro's at a title's 16 px and
+   weight), and the caret of a title still to type before its hint. */
+.milkdown .ProseMirror .callout > .callout-header:not([data-callout-title], .callout-no-title),
+.milkdown .ProseMirror .callout > .callout-header[data-callout-title]:has(> .callout-title) {
+  text-indent: -0.246em;
+}
+
+/* Only the line: code, an inline image or an embed in it is a box of its own,
+   which would take it over. */
+.milkdown .ProseMirror .callout > .callout-header * {
+  text-indent: 0;
+}
+
+.milkdown .ProseMirror .callout-title,
+.milkdown .ProseMirror .callout-header a:not(.callout-title-end ~ a, .callout-title-end ~ * a) {
+  font-weight: var(--callout-title-weight, 600);
+}
+
+/* The marker, seen only as the title's look: a box with a line's height and
+   no width (view.ts says why not `display: none`). */
+.milkdown .ProseMirror .callout-header > .verbatim-callout {
+  display: inline-block;
+  overflow: hidden;
+  width: 0;
+  height: calc(1em * var(--line-text));
+  vertical-align: bottom;
+  white-space: nowrap;
+  color: transparent;
+  user-select: none;
+}
+
+/* What an empty title shows: nothing that is in the page's text. */
+.milkdown .ProseMirror .callout-header[data-callout-title]::before {
+  content: attr(data-callout-title);
+  position: absolute;
+  text-indent: 0;
+  font-weight: var(--callout-title-weight, 600);
+  pointer-events: none;
+}
+
+.milkdown .ProseMirror .callout-header.callout-title-hint::before {
+  color: var(--muted);
+}
+
+.milkdown .ProseMirror .callout-header[data-callout-title]:has(> .callout-title)::before {
+  margin-left: 0.246em;
+}
+
+/* Over a body it is there for who is about to type in it, not on the page. */
+.milkdown .ProseMirror .callout:not(:hover) > .callout-header.callout-title-optional:not(.callout-title-here)::before {
+  content: none;
+}
+
+/* No one can fill a title in on a page that is only shown. */
+.milkdown .ProseMirror[contenteditable="false"] .callout-header.callout-title-hint::before {
+  content: none;
+}
+
+/* A colored block, columns or a photo grid: no title row when it is empty, a
+   small muted one when the file has a title (Obsidian's snippet hides it). */
+.milkdown .ProseMirror .callout-header.callout-no-title > .verbatim-callout,
+.milkdown .ProseMirror .callout-header.callout-no-title > .callout-title-end,
+.milkdown .ProseMirror .callout-header.callout-no-line {
+  display: none;
+}
+
+.milkdown .ProseMirror .callout-title-muted {
+  --callout-title-weight: 400;
+}
+
+.milkdown .ProseMirror .callout-title-muted .callout-title,
+.milkdown .ProseMirror .callout-title-muted[data-callout-title]::before {
+  color: var(--muted);
+  font-size: 0.875em;
+}
+
+/* The buttons at the right end of the first line lie over it, so the text there
+   goes round them, and only there: the title and the body's first line are often
+   one paragraph, whose other lines have the whole width. */
+.milkdown .ProseMirror .callout > .callout-header:not([data-callout-title])::before,
+.milkdown .ProseMirror .callout > .callout-no-line + .callout-chrome + :is(p:not(.crepe-placeholder), h1, h2, h3, h4, h5, h6)::before {
+  content: "";
+  float: right;
+  /* In a block too narrow for both, the text comes first. */
+  width: clamp(0px, (100% - 160px) * 999, var(--callout-buttons, 0px));
+  height: 1em;
+}
+
+/* The chrome: a row over the title's line, left of the text; the other parts'
+   buttons go to its right end. Only what is in it takes clicks. */
+.milkdown .ProseMirror .callout > .callout-chrome {
+  position: absolute;
+  top: var(--callout-y);
+  right: var(--callout-x);
+  left: var(--callout-x);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--callout-line);
+  pointer-events: none;
+  color: var(--callout-ink);
+  user-select: none;
+}
+
+.milkdown .ProseMirror .callout-chrome > * {
+  flex: none;
+  pointer-events: auto;
+}
+
+.milkdown .ProseMirror .callout-chrome > :not(.callout-fold, .callout-icon):is(:first-child, .callout-fold + *, .callout-icon + *) {
+  margin-left: auto;
+}
+
+.milkdown .ProseMirror .callout-chrome svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.milkdown .ProseMirror .callout-fold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: -2px;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.milkdown .ProseMirror .callout-fold:hover {
+  background: color-mix(in oklch, var(--callout-color) 18%, transparent);
+}
+
+.milkdown .ProseMirror .callout-fold[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.milkdown .ProseMirror .callout-icon {
+  pointer-events: none;
+}
+
+/* Closed: only the title's line and the chrome. Not on paper, which can't be clicked:
+   everything is open there (paper.css). */
+@media not print {
+  .milkdown .ProseMirror .callout.is-collapsed > :not(.callout-header, .callout-chrome),
+  .milkdown .ProseMirror .callout-hidden {
+    display: none !important;
+  }
+}

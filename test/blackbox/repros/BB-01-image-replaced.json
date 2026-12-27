@@ -1,0 +1,14 @@
+{
+  "title": "typing after Cmd+Down on a page that ends in an image keeps the image",
+  "fixed": "2026-11-24, branch bb-fixes: was an expected failure (docs/blackbox-report-2026-11-24.md)",
+  "vault": "spec",
+  "obsidian": false,
+  "actions": [
+    {
+      "op": "type",
+      "page": "Spec/CommonMark/Images/Example 578.md",
+      "where": "end",
+      "text": "qzroneax"
+    }
+  ]
+}

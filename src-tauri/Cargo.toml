@@ -1,0 +1,71 @@
+[package]
+name = "relievo"
+version = "0.1.0"
+description = "A calm notebook of blocks, kept in plain Markdown files you own"
+authors = ["Human Tolik"]
+license = "MIT"
+repository = "https://github.com/humantolik/relievo"
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "relievo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+# Opens website and mail links from a page in the default browser or mail app.
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+base64 = "0.22"
+percent-encoding = "2"
+# NFC for file names (FORMAT "File names"); already in the tree through url/idna.
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
+# Which characters are combining marks, for the search (search_text.rs), and which
+# show nothing (characters.rs); a quick look for a word in all the pages' text
+# (search.rs). Both in the tree already.
+icu_properties = { version = "2", default-features = false, features = ["compiled_data"] }
+memchr = "2"
+
+[target.'cfg(unix)'.dependencies]
+xattr = "1"
+
+# Turns off WebKit's smart quotes, dashes, text replacements and spelling
+# correction (text_input.rs); already in the tree through Tauri's webview.
+[target.'cfg(target_os = "macos")'.dependencies]
+# Two files exchanged in one step (fsops.rs); already in the tree.
+libc = "0.2"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSUserDefaults"] }
+# Lets the system's quit request (the Dock's Quit, logout, shutdown) wait
+# for the page to save (quit.rs); already in the tree through tao.
+objc2 = "0.6"
+# FSEvents, which tells when another program writes the open page (watch.rs);
+# objc2's own bindings, pinned with the rest of that family.
+objc2-core-services = { version = "=0.3.2", default-features = false, features = ["std", "dispatch2", "FSEvents"] }
+objc2-core-foundation = { version = "=0.3.2", default-features = false, features = ["std", "CFArray", "CFString"] }
+dispatch2 = { version = "0.3", default-features = false }
+
+# Hashing pages is most of what the connector's engine and the tests do, and both
+# run a debug build: this one crate is built fast there too.
+[profile.dev.package.sha2]
+opt-level = 3
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

@@ -1,0 +1,389 @@
+/* The search panel (SearchPanel.tsx) and the find bar (FindBar.tsx). Colours,
+   sizes and the ring come from look.css: they stand on what menus and dialogs do. */
+
+.search-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(14vh, 120px) 16px 16px;
+  background: var(--scrim);
+}
+
+.search-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(560px, 100%);
+  overflow: hidden;
+  background: var(--popup);
+  border-radius: 16px; /* as a dialog's */
+  box-shadow: var(--dialog-shadow);
+  font-size: var(--size-ui);
+}
+
+/* The ring goes around the whole field, the glass included. */
+.search-field {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 8px;
+  padding: 0 10px;
+  border-radius: var(--radius-small);
+  color: var(--muted);
+}
+
+.search-field:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.search-field svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--size-search);
+  line-height: 24px;
+}
+
+/* How what is typed was read: under the field, over what it finds. */
+.search-reading {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 18px 10px;
+}
+
+.search-condition {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 6px 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  line-height: 18px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: default;
+}
+
+.search-condition:hover {
+  background: var(--active);
+}
+
+.search-condition:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.search-condition svg {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+}
+
+.search-condition:hover svg {
+  color: var(--text);
+}
+
+.search-words {
+  min-width: 0;
+  padding: 0 4px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.search-dates {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 16px;
+}
+
+.search-results {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 8px;
+  scroll-padding: 8px 0;
+}
+
+.search-results:not(:empty) {
+  padding: 0 8px 8px;
+}
+
+/* Two kinds of rows are parted by room. Which kind each is, the rows show (a name
+   alone, a name with its line) and the line at the foot says: no name stands over
+   them. */
+.search-section + .search-section {
+  margin-top: 14px;
+}
+
+.search-section-title {
+  display: none;
+}
+
+/* The chosen one is a chosen row as any other (styles.css). */
+.search-row {
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: default;
+}
+
+.search-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.search-title,
+.search-heading,
+.search-folder,
+.search-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.search-title {
+  flex-shrink: 1;
+  min-width: 40%;
+  line-height: 20px;
+}
+
+/* A short title takes no more than it needs. */
+.search-title:last-child {
+  min-width: 0;
+}
+
+.search-title:has(+ .search-heading) {
+  min-width: 0;
+}
+
+.search-text-row .search-title {
+  font-weight: 600;
+}
+
+/* The heading a line stands under: beside the page's name, before its folder. */
+.search-heading {
+  flex: 0 10 auto;
+  min-width: 60px;
+  color: var(--muted);
+}
+
+/* There is more inside the page or folder. */
+.search-inside {
+  flex-shrink: 0;
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  margin-left: auto;
+  color: var(--faint);
+}
+
+.search-folder + .search-inside {
+  margin-left: 0;
+}
+
+.search-folder {
+  flex: 1 100 auto;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--size-small);
+  text-align: right;
+}
+
+.search-line {
+  color: var(--muted);
+  line-height: 19px;
+}
+
+.search-more {
+  color: var(--muted);
+  line-height: 18px;
+}
+
+.search-row mark {
+  color: var(--text);
+  background: var(--mark);
+  border-radius: 3px;
+  padding: 1px 0;
+}
+
+/* The one it is at, as on the page, with a line under it: on a row filled with a
+   yellow the mark alone would hardly be seen. */
+.search-row[aria-selected="true"] mark {
+  color: var(--on-found);
+  background: var(--found);
+  box-shadow: inset 0 -2px 0 var(--on-found);
+}
+
+.search-nothing {
+  margin: 0;
+  padding: 34px 20px 36px;
+  color: var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* No page answers all of it, over what comes closest. */
+.search-closest {
+  margin: 0;
+  padding: 8px 10px 2px;
+  color: var(--text);
+  font-size: var(--size-small);
+  line-height: 16px;
+}
+
+/* What was found, and across from it how much was searched; under them what
+   wasn't, so nothing in the line moves while a query is typed. */
+.search-status {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 14px;
+  min-height: 33px;
+  padding: 6px 18px 10px;
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 16px;
+}
+
+.search-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* With nothing typed, what may be: where what was found is said later. */
+.search-status .search-hint {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.search-status .search-problem {
+  grid-column: 1 / -1;
+  color: var(--text);
+}
+
+/* How many pages were looked through isn't said: what wasn't, is
+   (`.search-problem`). */
+.search-status .search-count {
+  display: none;
+}
+
+/* Find on the page (FindBar.tsx). */
+
+.find-bar {
+  position: fixed; /* its top: FindBar.tsx */
+  right: 22px;
+  z-index: 24;
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--popup);
+  border-radius: var(--radius);
+  box-shadow: var(--popup-shadow);
+}
+
+.find-bar input {
+  width: clamp(90px, 20vw, 190px);
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  line-height: 18px;
+}
+
+.find-count {
+  min-width: 80px;
+  padding: 0 6px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.find-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  cursor: pointer;
+}
+
+.find-bar button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.find-bar button:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.find-bar .find-done {
+  padding: 0 9px;
+}
+
+.find-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.find-line + .find-line button {
+  padding: 0 9px;
+}
+
+/* (The bar is as wide as its first line, whatever is said here.) */
+.find-left {
+  width: 0;
+  min-width: calc(100% - 16px);
+  margin: 2px 8px 4px;
+  color: var(--muted);
+  font-size: var(--size-small);
+  line-height: 16px;
+}
+
+/* On paper it is the page alone. (Here, since this file comes after styles.css.) */
+@media print {
+  .search-layer,
+  .find-bar {
+    display: none;
+  }
+}

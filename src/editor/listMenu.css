@@ -1,0 +1,19 @@
+/* The `/` menu in a list item (listMenu.ts), and on a line with text (turnIntoMenu.ts), drawn like Crepe's slash menu
+   (popups.css) without its class, which other code looks for. */
+.relievo-list-menu,
+.relievo-turn-into {
+  position: fixed;
+  z-index: 10;
+}
+
+.relievo-list-menu[data-show="false"],
+.relievo-turn-into[data-show="false"] {
+  display: none;
+}
+
+.relievo-list-menu ul,
+.relievo-turn-into ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}

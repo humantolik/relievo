@@ -1,0 +1,14 @@
+{
+  "title": "typing after Cmd+Up, Down, Down, Cmd+Right on a page that starts with a numbered list item: the text shows",
+  "fixed": "2026-12-01, branch bb14-keys: was an expected failure (docs/blackbox-report-2026-11-24.md); the page had the focus and no caret (src/editor/focusCaret.ts)",
+  "vault": "spec",
+  "obsidian": false,
+  "actions": [
+    {
+      "op": "type",
+      "page": "Spec/CommonMark/List items/Example 286.md",
+      "where": { "line": 2 },
+      "text": "qz2bdk6x"
+    }
+  ]
+}

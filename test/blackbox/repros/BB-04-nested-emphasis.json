@@ -1,0 +1,14 @@
+{
+  "title": "nested emphasis means the same after an edit",
+  "fixed": "2026-12-01, branch roundtrip-edits: was an expected failure (docs/blackbox-report-2026-11-24.md)",
+  "vault": "spec",
+  "obsidian": false,
+  "actions": [
+    {
+      "op": "type",
+      "page": "Spec/CommonMark/Emphasis and strong emphasis/Example 369.md",
+      "where": "end",
+      "text": "qzrfourx"
+    }
+  ]
+}

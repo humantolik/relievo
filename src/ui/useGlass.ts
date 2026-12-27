@@ -15,7 +15,8 @@ export interface GlassChoice {
 
 /** How wide the sidebar stands at the window's left edge; 0 when it is hidden. */
 const sidebarWidth = () => document.querySelector<HTMLElement>(".sidebar:not([hidden])")?.getBoundingClientRect().width ?? 0;
-const isDark = () => getComputedStyle(document.documentElement).colorScheme.includes("dark");
+/** What the window is now. (`color-scheme` says which two it can be: always both.) */
+const isDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
 
 /** What is behind the sidebar. `beside`: the sidebar stands beside the page (not hidden,
  * and not over it in a narrow window). Rust arranges the window; `data-glass` on <html>

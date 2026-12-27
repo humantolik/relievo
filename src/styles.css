@@ -97,6 +97,13 @@ button {
   color: var(--text);
 }
 
+/* In the sidebar a look may raise it. */
+.tree-row.active,
+.contents-row[aria-current] {
+  background: var(--row);
+  box-shadow: var(--row-shadow);
+}
+
 :is(.tree-row, .row-menu, .move-target, .row-menu-popup button):focus-visible {
   outline-offset: -2px;
 }
@@ -413,7 +420,7 @@ button {
   margin: calc(clamp(22px, (var(--beside) - 100%) * 999, var(--above)) - clamp(0px, (var(--beside) - 100%) * 999, var(--strip))) auto 22px;
   padding-bottom: clamp(0px, (100% - var(--beside)) * 999, var(--above) - 22px);
   border-radius: var(--radius-sheet);
-  background: var(--bg);
+  background: var(--sheet);
   box-shadow: var(--sheet-shadow);
 }
 
@@ -484,6 +491,7 @@ button {
 
 .page-title {
   color: var(--title);
+  text-shadow: var(--title-shadow);
   font-size: var(--size-title);
   font-weight: 800;
   line-height: 1.14;
@@ -641,13 +649,13 @@ button.primary {
 
 :is(.banner-actions, .dialog-actions, .app) button.primary {
   border-color: transparent;
-  background: var(--accent-fill);
-  color: var(--on-accent);
+  background: var(--button-fill);
+  color: var(--on-button-fill);
   font-weight: 500;
 }
 
 :is(.banner-actions, .dialog-actions, .app) button.primary:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--button-fill-hover);
 }
 
 .dialog-actions button.primary.danger {
@@ -793,7 +801,7 @@ button.primary {
 /* ==Highlight== (src/editor/syntax/highlight.ts). */
 .editor-host mark.highlight {
   background: var(--mark);
-  color: inherit;
+  color: var(--on-mark, inherit);
   border-radius: 2px;
 }
 
@@ -809,21 +817,27 @@ button.primary {
   width: min(460px, calc(100vw - 48px));
   padding: 56px 40px 48px;
   border-radius: var(--radius-sheet);
-  background: var(--bg);
+  background: var(--sheet);
   box-shadow: var(--sheet-shadow);
   text-align: center;
 }
 
 .welcome-card h1 {
-  margin: 0 0 10px;
+  position: relative;
+  margin: 0 0 18px;
   color: var(--title);
   font-size: 38px;
-  font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.026em;
+  line-height: 1;
+}
+
+.wordmark {
+  display: block;
+  width: 178px;
+  margin: 0 auto;
 }
 
 .welcome-card p {
+  text-wrap: balance;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.5;

@@ -1,6 +1,6 @@
 // The look (docs/look.md), in the whole app: what can go wrong without anyone
 // noticing. Every check reads what WebKit computed, never the stylesheet. What
-// depends on colour runs in both looks, light and dark, and the hues of a section
+// depends on colour runs in every look, light and dark, and the hues of a section
 // each on a page with everything on it. (How a look is chosen, and where a hue
 // comes from: ui/looks.browser.test.tsx.)
 
@@ -40,7 +40,7 @@ import settingsCss from "./ui/SettingsDialog.css?raw";
 import contentsCss from "./ui/SidebarContents.css?raw";
 import proposalsCss from "./ui/proposals/proposals.css?raw";
 import { HUES } from "./lib/iconHue";
-import type { Look } from "./lib/looks";
+import { DEFAULT_LOOK, type Look } from "./lib/looks";
 import { createTestWorkspace, type TestWorkspace } from "./test/workspace";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -159,6 +159,70 @@ ${SIX.map((colour) => `> [!card|${colour}]+ A ${colour} card with a [link](./Oth
 > ![[another.jpg]]
 `;
 
+/** Everything that can stand in a card, in a card of each colour: some of it has a ground
+ * of its own there, and some stands on the card itself. */
+const IN_CARDS = SIX.map((colour) =>
+  `> [!card|${colour}]+ In a ${colour} card, a [link](./Other.md) and [one gone](./Nope.md)
+> Text with a [link](./Other.md), [one gone](./Nope.md), \`code\`, ==a mark with a [link](./Other.md)== and [==a marked link==](./Other.md)[^1].
+>
+> - a bullet
+>
+> 1. a number
+>
+> - [x] done
+> - [ ] open
+> - [/] half
+> - [-] cancelled
+>
+> > [!card]+ A plain card
+> > Text with a [link](./Other.md), [one gone](./Nope.md), \`code\` and ==a mark==.
+> >
+> > - [ ] open
+>
+> > [!block|green]+ A colored block
+> > Text with a [link](./Other.md).
+>
+> > [!card|blue]+ A blue card
+> > Text with a [link](./Other.md) and \`code\`.
+>
+> > [!toggle]+ A toggle
+> > Text with a [link](./Other.md).
+>
+> > [!warning]+ One of Obsidian's
+> > Text with a [link](./Other.md).
+>
+> > A quote.
+>
+> ***
+>
+> ![A caption](./gone.png)
+>
+> > [!columns]
+> > > [!col]
+> > > Left, with a [link](./Other.md).
+> >
+> > > [!col]
+> > > Right.
+>
+> > [!gallery]
+> > ![[one.jpg]]
+> > ![[two.jpg]]
+>
+> [Other](./Other.md)
+>
+> [Nowhere](./Nowhere.md)
+>
+> ![](https://www.youtube.com/watch?v=abc123)
+>
+> | Head | [link](./Other.md) |
+> | --- | --- |
+> | cell | [link](./Other.md) |
+>
+> \`\`\`js
+> const a = 1; // a comment
+> \`\`\``,
+).join("\n\n");
+
 const FILES: Record<string, string> = {
   "Everything.md": EVERYTHING,
   "Other.md": "Its first line.\n",
@@ -170,15 +234,17 @@ let ws: TestWorkspace;
 let host: HTMLDivElement;
 let root: Root;
 
-/** Both looks, light and dark. */
+/** Every look, light and dark. */
 const SEEN = [
+  ["raised", "light"],
+  ["raised", "dark"],
   ["plain", "light"],
   ["plain", "dark"],
   ["colour", "light"],
   ["colour", "dark"],
 ] as const;
 /** The look the app starts in. */
-let kept: Look = "plain";
+let kept: Look = DEFAULT_LOOK;
 async function see(look: Look, scheme: "light" | "dark") {
   kept = look;
   await commands.emulateMedia({ colorScheme: scheme });
@@ -202,7 +268,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
   await ws.dispose();
-  kept = "plain";
+  kept = DEFAULT_LOOK;
   await commands.emulateMedia({ colorScheme: null, media: null, contrast: null });
 });
 
@@ -458,7 +524,7 @@ describe("room", () => {
     expect(next.getBoundingClientRect().top - all(".subpage-card")[1]!.getBoundingClientRect().bottom).toBe(room);
   });
 
-  test.each(["plain", "colour"] as const)("%s: with what links to it under the text, a page is no taller than without", async (look) => {
+  test.each(["raised", "plain", "colour"] as const)("%s: with what links to it under the text, a page is no taller than without", async (look) => {
     const text = (count: number) => `${Array.from({ length: count }, (_, i) => `Line ${i + 1}.`).join("\n\n")}\n`;
     await start({ "Alone.md": text(40), "Linked.md": text(40), "Short.md": text(5), "Links.md": "[Linked](./Linked.md) and [Short](./Short.md)\n" });
     document.documentElement.dataset.look = look;
@@ -639,6 +705,36 @@ async function paleInHead(): Promise<string[]> {
   });
 }
 
+/** How clear `ink` is on the worst point of what is painted in `el`, without its words and
+ * a few pixels in from its edge (that has its light and its shade). */
+async function painted(el: HTMLElement, ink: Colour, edge = 6): Promise<{ least: number; points: number }> {
+  const hidden = document.createElement("style");
+  hidden.textContent = ".ProseMirror .callout > * { visibility: hidden !important; } .milkdown-block-handle { display: none !important; }";
+  document.head.append(hidden);
+  const image = new Image();
+  image.src = `data:image/png;base64,${await page.elementLocator(el).screenshot({ base64: true, save: false })}`;
+  hidden.remove();
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = [image.width, image.height];
+  const pen = canvas.getContext("2d")!;
+  pen.drawImage(image, 0, 0);
+  const [round, inset] = [24, edge].map((n) => Math.ceil(n * (image.width / el.getBoundingClientRect().width))) as [number, number];
+  const { data } = pen.getImageData(0, 0, image.width, image.height);
+  let [least, points] = [Infinity, 0];
+  for (let y = inset; y < image.height - inset; y += 2)
+    for (let x = inset; x < image.width - inset; x += 2) {
+      // (Outside its round corners is the page.)
+      if ((x < round || x > image.width - round) && (y < round || y > image.height - round)) continue;
+      const at = (y * image.width + x) * 4;
+      const back: Colour = [data[at]! / 255, data[at + 1]! / 255, data[at + 2]! / 255, 1];
+      least = Math.min(least, contrast(over(ink, back), back));
+      points++;
+    }
+  if (points < 1000) throw new Error(`only ${points} points were seen`);
+  return { least, points };
+}
+
 /** Marks that carry meaning, and where their colour is: 3 to 1. */
 const MARKS: [selector: string, property: "color" | "backgroundColor" | "borderTopColor" | "fill", pseudo?: string][] = [
   [".disclosure:not(.empty) svg", "color"],
@@ -817,11 +913,14 @@ describe("the file's own signs", () => {
 
 describe("links and pictures", () => {
   // Without a colour a link is nearly the text's grey, so the line that tells it is
-  // always there (since the two looks; there was one blue before).
+  // always there (there was one blue before). In Raised every link is near the text's ink.
   test.each([
-    ["in a colour, with a line under them only under the pointer", '---\nicon: "🥑"\n---\n', false],
-    ["without a colour, with a line under them always", "", true],
-  ])("links of every kind look alike: %s", async (_, settings, lined) => {
+    ["Plain, in a colour, with a line under them only under the pointer", "plain", '---\nicon: "🥑"\n---\n', false],
+    ["Plain, without a colour, with a line under them always", "plain", "", true],
+    ["Raised, in a colour, with a line under them always", "raised", '---\nicon: "🥑"\n---\n', true],
+    ["Raised, without a colour, with a line under them always", "raised", "", true],
+  ] as const)("links of every kind look alike: %s", async (_, chosen, settings, lined) => {
+    kept = chosen;
     await start({ "Links.md": `${settings}[a page](./Other.md) [[Other]] [mail](mailto:a@b.example) <https://b.example/>\n\n[Other](./Other.md)\n`, "Other.md": "Its line.\n" });
     await open("Links");
     await userEvent.hover(one(".page-title"));
@@ -848,14 +947,13 @@ describe("links and pictures", () => {
     await start({ "Pic.md": "Before.\n\n![A caption](./p.png)\n\nAfter.\n" });
     await open("Pic");
     const block = one(".milkdown-image-block");
-    expect([style(block).marginTop, style(block).marginBottom, style(block.querySelector("img")!).borderTopLeftRadius]).toEqual(["16px", "16px", "14px"]);
+    expect([style(block).marginTop, style(block).marginBottom, style(block.querySelector("img")!).borderTopLeftRadius]).toEqual(["16px", "16px", "18px"]);
     await expect.poll(() => host.querySelector(".caption-input")).toBeTruthy();
     expect([style(".caption-input").fontSize, style(".caption-input").color]).toEqual(["12px", style(".save-status").color]);
   });
 });
 
-// So that the two looks can't drift apart: what differs is values, and they are in
-// one place.
+// So that the looks can't drift apart: what differs is values, and they are in one place.
 test("no stylesheet but look.css has a colour of its own, or asks which look is on", () => {
   const sheets = {
     windowCss, pageCss, popupsCss, viewerCss, imagesCss, linksCss, missingLinksCss, listMenuCss, pickerCss, selectedCss, cardsCss, findCss,
@@ -888,7 +986,7 @@ describe("words", () => {
 
 // Thin in the page's own tone, a colour went grey in the dark, brown in a red
 // section; and a card had a line of it around.
-describe.each(["plain", "colour"] as const)("Callout blocks in the dark, %s", (look) => {
+describe.each(["raised", "plain", "colour"] as const)("Callout blocks in the dark, %s", (look) => {
   test("a box of a colour is that colour in every section, deep, with no edge around it", async () => {
     await see(look, "dark");
     await start({ ...FILES, "Blocks.md": BLOCKS });
@@ -906,17 +1004,18 @@ describe.each(["plain", "colour"] as const)("Callout blocks in the dark, %s", (l
       // (How far its strongest part stands from its weakest: grey has none.)
       const depth = (name: string) => Math.max(...of(type, name).slice(0, 3)) - Math.min(...of(type, name).slice(0, 3));
       for (const name of SIX.slice(0, 5)) expect(depth(name), `${type} ${name}`).toBeGreaterThan(type === "card" ? 0.08 : 0.11);
-      expect(depth("gray"), type).toBeLessThan(0.03);
+      // (Raised fills a card: its grey is graphite, with a trace of blue in it.)
+      expect(depth("gray"), type).toBeLessThan(look === "raised" && type === "card" ? 0.06 : 0.03);
       expect(of(type, "blue")[b]).toBeGreaterThan(of(type, "blue")[r]! + 0.13);
       expect(of(type, "green")[g]).toBeGreaterThan(of(type, "green")[r]! + 0.07);
     }
     for (const card of all('[data-callout="card"]')) {
       const s = style(card);
       const edge = colour(s.borderTopColor);
-      // (None, or the card's own colour: either way no line is seen.)
-      if (edge[3] !== 0) expect(String(edge), card.dataset.calloutMetadata).toBe(String(behind(card)));
-      // (No light line in its shade either.)
-      expect(s.boxShadow, card.dataset.calloutMetadata).not.toMatch(/255, 255, 255/);
+      // (None, or the card's own colour: either way no line is seen. Raised lights the upper one.)
+      if (edge[3] !== 0 && look !== "raised") expect(String(edge), card.dataset.calloutMetadata).toBe(String(behind(card)));
+      // (No light line in its shade either: Raised alone lights a card's upper edge.)
+      if (look !== "raised") expect(s.boxShadow, card.dataset.calloutMetadata).not.toMatch(/255, 255, 255/);
     }
   });
 });
@@ -944,6 +1043,85 @@ describe.each(SEEN)("Callout blocks, %s, %s", (look, scheme) => {
     });
     expect(hints.length).toBeGreaterThan(1);
     expect(hints.filter(([, clear]) => clear < 4.5)).toEqual([]);
+  });
+
+  test("what stands in a card of any colour is clear there too: on the card, or on its own ground", async () => {
+    await see(look, scheme);
+    await start({ ...FILES, "Cards.md": `${IN_CARDS}\n\n[^1]: The note.\n` });
+    await open("Cards");
+    await expect.poll(() => all(".ProseMirror .missing-link").length).toBe(36);
+    await expect.poll(() => all(".callout .subpage-card:not(.subpage-card-missing)").every((el) => Boolean(el.dataset.cardLine))).toBe(true);
+    for (const block of all(".milkdown-code-block")) {
+      block.scrollIntoView({ block: "center" });
+      await expect.poll(() => block.querySelector(".cm-line")).toBeTruthy();
+    }
+    expect([".subpage-card:not(.subpage-card-missing)", ".subpage-card-actions button", ".relievo-embed", "td"].map((of) => all(`.callout ${of}`).filter(shown).length)).toEqual([6, expect.toSatisfy((n: number) => n >= 6), 6, 12]);
+    expect(paleTexts(one(".ProseMirror"))).toEqual([]);
+    // What a pseudo-element says: the first lines of a subpage.
+    const lines = all(".callout .subpage-card").map((card) => contrast(colour(style(card, "::after").color), behind(card)));
+    expect(Math.min(...lines)).toBeGreaterThanOrEqual(4.5);
+    const marks = [".callout-fold svg", ".callout-icon svg", ".label.bullet", ".label.unchecked", ".label.checked", ".task-in-progress > .list-item > .label-wrapper .label", ".task-cancelled > .list-item > .label-wrapper .label"];
+    expect(marks.filter((selector) => all(`.ProseMirror ${selector}`).length < 6)).toEqual([]);
+    expect(paleMarks([[".callout-fold svg", "color"], [".callout-icon svg", "color"], ...MARKS.filter(([selector]) => marks.includes(selector))])).toEqual([]);
+    // (The dots of a divider: Raised alone changes what they are in a card.)
+    if (look === "raised") expect(paleMarks([["[data-callout=card] > hr", "backgroundColor"]])).toEqual([]);
+    // What ⌘F finds there: its yellow, and the words on it (::highlight takes both by name).
+    for (const el of all(".ProseMirror > .callout > p, .ProseMirror > .callout :is(li, td, .callout) p").filter(shown)) {
+      const found = document.createElement("i");
+      found.style.cssText = "background: var(--mark); color: var(--on-mark, var(--text));";
+      el.append(found);
+      expect(clearOn(colour(style(found).color), found), `found in “${el.textContent!.slice(0, 20)}”`).toBeGreaterThanOrEqual(4.5);
+      found.remove();
+    }
+    // The tick in a done box, on the box.
+    for (const box of all(".callout .label.checked")) expect(contrast(colour(style(box, "::after").borderRightColor), colour(style(box, "::before").backgroundColor))).toBeGreaterThan(3);
+    // The caret has the ink of the words it stands in.
+    for (const el of all(".ProseMirror .callout :is(p, td, .cm-line, mark)").filter(shown)) {
+      if (el.matches(".task-cancelled p, .subpage-card")) continue;
+      expect(clearOn(colour(style(el).caretColor), el), `the caret in “${el.textContent!.slice(0, 20)}”`).toBeGreaterThan(4.5);
+    }
+  });
+
+  test("what is selected as a whole in or around it has a ring that is seen where it stands; so has the line a dragged block lands on", async () => {
+    await see(look, scheme);
+    await start({ ...FILES, "Cards.md": `${IN_CARDS}\n\n> [!card]+ A plain card\n> Its text.\n>\n> > [!card|red] A red card in it\n> > Its text.\n` });
+    await open("Cards");
+    const whole = ".callout, .milkdown-code-block, .relievo-embed, hr, .milkdown-image-block";
+    const dim: string[] = [];
+    for (const el of all(`.ProseMirror :is(${whole})`).filter(shown)) {
+      if (el.matches('[data-callout="col"]')) continue;
+      const sign = el.matches(".callout, hr") ? "ProseMirror-selectednode" : "selected";
+      el.classList.add(sign);
+      const s = style(el);
+      const clear = clearOn(colour(s.outlineColor), el.parentElement);
+      if (s.outlineStyle !== "solid" || px(s.outlineWidth) !== 2 || px(s.outlineOffset) < 0 || clear < 3) dim.push(`${clear.toFixed(2)} ${el.className} in ${el.parentElement!.closest<HTMLElement>(".callout")?.dataset.calloutMetadata ?? "the page"}`);
+      el.classList.remove(sign);
+    }
+    expect([...new Set(dim)]).toEqual([]);
+    // The line lies over whatever it is let go on: it, or its edge, is seen there.
+    const line = document.createElement("div");
+    line.className = "crepe-drop-cursor";
+    one(".milkdown").append(line);
+    const [ink, edge] = [colour(style(line).backgroundColor), colour(style(line).boxShadow.replace(/ 0px.*$/, ""))];
+    for (const card of all(".ProseMirror > .callout"))
+      for (const back of surfaces(card)) expect(Math.max(contrast(ink, back), contrast(over(edge, back), back)), card.dataset.calloutMetadata ?? "no colour").toBeGreaterThan(3);
+    line.remove();
+  });
+
+  // (What WebKit painted, not what the stylesheet says: the corner the light comes from
+  // is under the first words, however large the card is.)
+  test("every point of a card of any colour, as it is painted, holds its words", async () => {
+    await see(look, scheme);
+    await start({ ...FILES, "Sizes.md": SIX.map((name) => `> [!card|${name}]\n> Low.\n\n> [!card|${name}]+ Tall\n${"> A line.\n>\n".repeat(6)}> The last.`).join("\n\n") + "\n" });
+    await open("Sizes");
+    const cards = all(".ProseMirror > .callout");
+    expect(cards.length).toBe(12);
+    for (const card of cards) {
+      card.scrollIntoView({ block: "center" });
+      const ink = colour(style(card.querySelector("p, .callout-header")!).color);
+      const { least } = await painted(card, ink);
+      expect(least, `${card.dataset.calloutMetadata}, ${Math.round(card.clientHeight)} px tall`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   test("its colours are the look's: each box of a colour of its own, and told from the page", async () => {
@@ -1709,8 +1887,15 @@ describe.each(SEEN)("see-through, %s, %s", (look, scheme) => {
     const near = (a: Colour, b: Colour) => a.every((v, i) => Math.abs(v - b[i]!) < 0.002);
     // Whole, as it is until macOS's glass is there: the same light from the same top
     // as the pane's, so no edge parts the two; and the window paints nothing under them.
+    // (The desk's own light is the last of it. Raised has more over that, through the blinds,
+    // in the same place in the window for both: each paints a picture as wide as that.)
     const [side, pane] = [stops(".sidebar"), stops(".editor-pane")];
-    expect([side.length, side.map((stop) => stop[3]), side.every((stop, i) => near(stop, pane[i]!)), reach(".sidebar")]).toEqual([2, [1, 1], true, reach(".editor-pane")]);
+    expect([side.length, side.length > 2, side.slice(-2).map((stop) => stop[3]), side.every((stop, i) => near(stop, pane[i]!)), reach(".sidebar")]).toEqual([pane.length, look === "raised", [1, 1], true, reach(".editor-pane")]);
+    if (look === "raised") {
+      const [ofSide, ofPane] = [style(".sidebar"), style(".editor-pane")].map((s) => ({ size: s.backgroundSize.split(", ")[1], at: s.backgroundPositionX.split(", ")[1], from: s.backgroundOrigin.split(", ")[1] }));
+      expect([ofSide!.size, ofSide!.at, ofPane]).toEqual([ofPane!.size, "0px", { size: "1280px 100%", at: expect.stringMatching(/^(100%|right 0px|calc\(100% - 0px\))$/), from: "border-box" }]);
+      expect(one(".editor-pane").getBoundingClientRect().right).toBe(document.documentElement.clientWidth);
+    }
     expect([style(".app").backgroundImage, colour(style(".app").backgroundColor)[3]]).toEqual(["none", 0]);
     const root = document.documentElement;
     const signs: Parameters<typeof paleMarks>[0] = [
@@ -1722,10 +1907,11 @@ describe.each(SEEN)("see-through, %s, %s", (look, scheme) => {
       [".page-nav .icon-button:not(:disabled)", "color"],
     ];
     try {
+      root.dataset.glass = "";
       root.style.setProperty("--through", "0.2");
       expect(stops(".sidebar").map((stop) => Math.round(stop[3] * 100))).toEqual([80, 80]);
       // The pane stays whole.
-      expect(stops(".editor-pane").map((stop) => stop[3])).toEqual([1, 1]);
+      expect(stops(".editor-pane").slice(-2).map((stop) => stop[3])).toEqual([1, 1]);
       // What macOS shows behind the window, at its lightest and its darkest, under each
       // end of the sidebar's own light: painted whole for the count, which takes a
       // surface with any see-through in it for one that may not be there at all.
@@ -1746,6 +1932,7 @@ describe.each(SEEN)("see-through, %s, %s", (look, scheme) => {
         }
       }
     } finally {
+      delete root.dataset.glass;
       root.style.removeProperty("--through");
       root.style.removeProperty("--veil");
       one(".sidebar").style.removeProperty("background");
@@ -1771,7 +1958,9 @@ describe.each(SEEN)("a subpage's card, %s, %s", (look, scheme) => {
     // the look has one behind a title, and 4.5 to 1 there.
     const title = style(".page-title");
     expect(style(lines).color).toBe(title.color);
-    expect(style(lines).backgroundImage.includes("gradient")).toBe(look === "colour");
+    // (Raised has light on the whole card, and nothing behind the name alone.)
+    expect(style(lines).backgroundImage.includes("gradient")).toBe(look !== "plain");
+    expect(style(lines).backgroundImage.startsWith("none")).toBe(look !== "colour");
     expect(clearOn(colour(style(lines).color), lines)).toBeGreaterThanOrEqual(4.5);
     // The band ends where the name's row does: 13 px, its 22 and the look's room.
     const band = px(style(lines).backgroundSize.split(" ")[1]!);
@@ -2051,7 +2240,8 @@ describe("nothing moves, nothing blurs", () => {
       }),
     );
 
-  test("with the caret in the text, in code, over a menu and a dialog", async () => {
+  test.each(["raised", "plain", "colour"] as const)("with the caret in the text, in code, over a menu and a dialog (%s)", async (look) => {
+    kept = look;
     await start(FILES);
     await open("Everything");
     await userEvent.click(one(".ProseMirror > p"), { position: { x: 540, y: 16 } });
@@ -2165,7 +2355,7 @@ describe("colours", () => {
   });
 
   // (A printer leaves out backgrounds: white words on a band would be gone.)
-  test.each(["plain", "colour"] as const)("on paper it is the light one, dark ink on white, whatever the window shows (%s)", async (look) => {
+  test.each(["raised", "plain", "colour"] as const)("on paper it is the light one, dark ink on white, whatever the window shows (%s)", async (look) => {
     await see(look, "dark");
     await start(FILES);
     await open("Everything");

@@ -1,7 +1,7 @@
 /* Part 1 of Phase 4: how callouts look (view.ts, fold.ts): thin tints, no blur,
    no motion. Colours, type, depth and rings are the look's (docs/look.md), and a
    box mixes the callout's own colour thin into the surface it stands for, so the
-   same rules work in both looks, light and dark. */
+   same rules work in every look, light and dark. */
 
 /* The look a callout has before its type or colour says otherwise. Zero
    specificity: palette.css's colours come first. Set on every callout, so one
@@ -36,13 +36,14 @@
   --callout-gutter: 0px;
   --callout-line: calc(1em * var(--line-text) + 8px);
   /* Its marks: a little of the text's colour in them, so they are clear in both
-     looks. (Not mixed in oklch: the text isn't a pure grey, and amber went red.) */
-  --callout-ink: color-mix(in oklab, var(--callout-color) 85%, var(--text));
+     looks. (Not mixed in oklch: the text isn't a pure grey, and amber went red.) On a
+     card that is filled with its colour they are what is read on it. */
+  --callout-ink: var(--on-deep, color-mix(in oklab, var(--callout-color) var(--tint-ink), var(--text)));
   position: relative;
   box-sizing: border-box;
   margin: 8px 0;
   padding: var(--callout-y) var(--callout-x) var(--callout-y) calc(var(--callout-x) + var(--callout-gutter));
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
 }
 
 .milkdown .ProseMirror[contenteditable="true"] .callout {
@@ -71,12 +72,13 @@
 }
 
 /* A card: a small sheet on the page; one with a colour (palette.css) is tinted
-   with it, and its edge is too. */
+   with it, and its edge is too, or filled with it where the look does (`--deep-…`). */
 .milkdown .ProseMirror .callout[data-callout="card"] {
   --callout-x: calc(18px - var(--card-inset));
   --callout-y: calc(12px - var(--card-inset));
-  border: 1px solid var(--card-line);
-  background: var(--card);
+  border: 1px solid;
+  border-color: var(--card-line);
+  background: var(--card-paint);
   box-shadow: var(--card-shadow);
 }
 
@@ -85,9 +87,20 @@
 }
 
 .milkdown .ProseMirror .callout[data-callout="card"]:is([data-callout-metadata="blue" i], [data-callout-metadata="green" i], [data-callout-metadata="amber" i], [data-callout-metadata="red" i], [data-callout-metadata="purple" i], [data-callout-metadata="gray" i]) {
-  border-color: color-mix(in oklab, var(--callout-color) var(--tint-edge), var(--tint-under-edge));
-  background: color-mix(in oklab, var(--callout-color) var(--tint-card), var(--tint-under-card));
-  box-shadow: none;
+  border-color: var(--deep-edge, color-mix(in oklab, var(--callout-color) var(--tint-edge), var(--tint-under-edge)));
+  background: var(--callout-deep, color-mix(in oklab, var(--callout-color) var(--tint-card), var(--tint-under-card)));
+  box-shadow: var(--deep-shadow);
+}
+
+/* The words and the caret take the ink of the box they stand in: a filled card has its
+   own, and what has a ground of its own in one has the page's again (look.css). */
+.milkdown .ProseMirror :is(.callout[data-callout="card"], .callout[data-callout="block"], .milkdown-code-block, .image-edit, mark) {
+  --prosemirror-virtual-cursor-color: var(--text);
+  caret-color: var(--text);
+}
+
+.milkdown .ProseMirror :is(.callout[data-callout="card"], .callout[data-callout="block"], .milkdown-code-block, .image-edit, .relievo-embed) {
+  color: var(--text);
 }
 
 /* A colored block: only its background. */
@@ -116,7 +129,7 @@
 
 /* Selected as a whole (its handle pressed, or just dropped). */
 .milkdown .ProseMirror .callout.ProseMirror-selectednode {
-  outline: 2px solid var(--accent-fill);
+  outline: 2px solid var(--selected);
   outline-offset: 2px;
 }
 

@@ -3,7 +3,7 @@
    (selectedBlocks.ts). */
 .milkdown .milkdown-image-block.selected,
 .milkdown .ProseMirror hr.ProseMirror-selectednode {
-  outline: 2px solid var(--accent-fill);
+  outline: 2px solid var(--selected);
   outline-offset: 2px;
   border-radius: 14px;
 }

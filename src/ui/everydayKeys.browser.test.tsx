@@ -195,7 +195,7 @@ describe("the size of the text", () => {
     await expect.poll(() => host.textContent).toContain("The choice couldn't be kept");
   });
 
-  test.each(["plain", "colour"])("at the largest size a page still works in a window of 700 px, in the look %s", async (look) => {
+  test.each(["raised", "plain", "colour"])("at the largest size a page still works in a window of 700 px, in the look %s", async (look) => {
     await start((ws) => {
       ws.keepTextSize(TEXT_SIZES.at(-1));
       ws.keepLook(look);

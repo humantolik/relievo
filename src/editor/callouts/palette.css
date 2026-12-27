@@ -1,7 +1,8 @@
 /* Which of the six callout colours a callout has (FORMAT "Callouts": `|blue` …
    `|gray`). The colours themselves are look.css's, light and dark, and the
    light ones are the Obsidian snippet's too (palette.test.ts). A background
-   mixes them thin, as Obsidian 1.15.1 mixes its own `--callout-color`. */
+   mixes them thin, as Obsidian 1.15.1 mixes its own `--callout-color`; a look may
+   fill a card with the colour instead (`--callout-deep`: look.css). */
 
 /* By its metadata as written (index.ts), in any letter case (`|Blue` is blue,
    as marker.ts reads it). */
@@ -22,4 +23,24 @@
 }
 .callout[data-callout-metadata="gray" i] {
   --callout-color: var(--craft-color-gray);
+}
+
+/* What a card of that colour is filled with, where the look does (look.css). */
+.callout[data-callout-metadata="blue" i] {
+  --callout-deep: var(--deep-blue);
+}
+.callout[data-callout-metadata="green" i] {
+  --callout-deep: var(--deep-green);
+}
+.callout[data-callout-metadata="amber" i] {
+  --callout-deep: var(--deep-amber);
+}
+.callout[data-callout-metadata="red" i] {
+  --callout-deep: var(--deep-red);
+}
+.callout[data-callout-metadata="purple" i] {
+  --callout-deep: var(--deep-purple);
+}
+.callout[data-callout-metadata="gray" i] {
+  --callout-deep: var(--deep-gray);
 }

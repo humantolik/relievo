@@ -20,13 +20,16 @@
   min-height: var(--card-height);
   margin: 8px 0;
   padding: calc(var(--card-picture) + 13px) 16px 0;
-  border: 1px solid var(--card-line);
-  border-radius: 14px;
+  border: 1px solid;
+  border-color: var(--card-line);
+  border-radius: calc(var(--radius-block) + 2px);
   background:
     var(--card-head) 0 var(--card-picture) / 100% calc(35px + var(--card-head-room)) no-repeat,
-    var(--card);
+    var(--card-paint);
   box-shadow: var(--card-shadow);
   color: var(--card-head-ink);
+  --mark: var(--card-head-mark);
+  --on-mark: var(--card-head-on-mark);
   font-size: 1em;
   font-weight: 750;
   line-height: 22px;
@@ -179,7 +182,7 @@
   padding-bottom: 13px;
   background:
     var(--card-head) 0 var(--card-picture) / 100% 100% no-repeat,
-    var(--card);
+    var(--card-paint);
 }
 
 .milkdown .ProseMirror p.subpage-card.subpage-card-bare:not(.subpage-card-cover)::after {
@@ -195,6 +198,8 @@
   background: transparent;
   box-shadow: none;
   color: var(--text);
+  --mark: inherit;
+  --on-mark: inherit;
 }
 
 .milkdown .ProseMirror p.subpage-card:is(.subpage-card-missing, .subpage-card-ambiguous)::after {
@@ -216,7 +221,7 @@
   padding: 0 16px 14px;
   border: 1px dashed var(--faint);
   border-top: 0;
-  border-radius: 0 0 14px 14px;
+  border-radius: 0 0 calc(var(--radius-block) + 2px) calc(var(--radius-block) + 2px);
 }
 
 .milkdown .ProseMirror .subpage-card-actions button {

@@ -83,7 +83,7 @@ async function versionsOf(name: string) {
   await expect.poll(summary, SAVED).toBeTruthy();
 }
 
-/** (Gemini Neon's finding, 2026-12-26: after the no they were kept all the same.) */
+/** (an outside reviewer's finding, 2026-12-26: after the no they were kept all the same.) */
 test("after a no to the hidden folder nothing is in it, their window says so, and one can change one's mind", async () => {
   await act(async () => root.unmount());
   host.remove();

@@ -70,7 +70,7 @@
   margin: 0 auto;
   padding: 28px var(--page-right) 60px var(--page-left);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  background: var(--bg);
+  background: var(--sheet);
   box-shadow: var(--sheet-shadow);
 }
 

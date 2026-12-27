@@ -387,9 +387,9 @@ const checks = [
     equal(ui().status, "clean", "the page");
   }],
 
-  ["looks: light and dark, chosen in Settings, reach the page and the title bar; both looks", async () => {
+  ["looks: light and dark, chosen in Settings, reach the page and the title bar; every look", async () => {
     const root = notes();
-    for (const look of ["plain", "colour"]) for (const appearance of ["dark", "light"]) {
+    for (const look of ["raised", "plain", "colour"]) for (const appearance of ["dark", "light"]) {
       await launch(root, "Start.md", { look, appearance });
       await until(`a ${appearance} page`, (s) => s.look.dark === (appearance === "dark"));
       await sleep(600);

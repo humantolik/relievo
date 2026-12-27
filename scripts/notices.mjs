@@ -64,6 +64,8 @@ const strata = readFileSync(join(root, "docs/licenses/strata-files.txt"), "utf8"
 const ofl = readFileSync(join(root, "docs/licenses/OFL-1.1.txt"), "utf8").trim();
 const fonts = "Copyright (c) 2009-2010, Design Science, Inc. (<www.mathjax.org>)\nCopyright (c) 2014-2018 Khan Academy (<www.khanacademy.org>),\nwith Reserved Font Names KaTeX_AMS, KaTeX_Caligraphic, KaTeX_Fraktur, KaTeX_Main,\nKaTeX_Math, KaTeX_SansSerif, KaTeX_Script, KaTeX_Size1, KaTeX_Size2, KaTeX_Size3,\nKaTeX_Size4, KaTeX_Typewriter.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.";
 all.push({ name: "KaTeX fonts", version: "", licence: "OFL-1.1", from: "https://github.com/KaTeX/katex-fonts", texts: [`${fonts}\n\n${ofl}`] });
+const letters = "Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.";
+all.push({ name: "Instrument Serif (the outlines of the app's name on its first screen)", version: "", licence: "OFL-1.1", from: "https://github.com/Instrument/instrument-serif", texts: [`${letters}\n\n${ofl}`] });
 all.push({ name: "Material Symbols (the icon of a page, and Milkdown's own)", version: "", licence: "Apache-2.0", from: "https://github.com/google/material-design-icons", by: "Google LLC", texts: [] });
 all.push({ name: "Strata Files (parts of the search, rewritten)", version: "dac4b32", licence: "MIT", from: "https://github.com/cristipufu/strata-files", texts: [strata] });
 

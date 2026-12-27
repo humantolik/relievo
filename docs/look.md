@@ -1,8 +1,8 @@
 # The look
 
-The window is a desk, lit a little from its top; on it lies the page, a sheet. There is no line between the sidebar and the page. There are two looks, and each person chooses their own in Settings (⌘,): **Plain** (the default), where a section's colour is in the ink, and **Color**, where every page opens with a head in its section's colour. Light or dark is as macOS has it, until a person chooses one in Settings or ⌘K (`appearance`). The owner chose both looks from pictures (2026-12-22).
+The window is a desk, lit a little from its top; on it lies the page, a sheet. There is no line between the sidebar and the page. There are three looks, and each person chooses their own in Settings (⌘,): **Raised** (the default since 0.2.0), paper on a lit desk, where cards, photos and subpages stand up from the page ("Raised", below); **Plain**, where a section's colour is in the ink; and **Color**, where every page opens with a head in its section's colour. Light or dark is as macOS has it, until a person chooses one in Settings or ⌘K (`appearance`). The owner chose Plain and Color from pictures (2026-12-22), and Raised after the poster in the README (2026-12-26).
 
-**The two have one set of names and one set of rules.** Plain is what the names are; Color gives some of them other values. A new block, panel or window uses the names below, writes no colour of its own and never asks which look is on: then it is right in both, light and dark, in any section's colour. `src/look.browser.test.tsx` refuses a stylesheet that does otherwise.
+**The three have one set of names and one set of rules.** Plain is what the names are; Raised and Color give some of them other values. A new block, panel or window uses the names below, writes no colour of its own and never asks which look is on: then it is right in all three, light and dark, in any section's colour. `src/look.browser.test.tsx` refuses a stylesheet that does otherwise.
 
 ## What we don't do
 
@@ -16,11 +16,12 @@ No design that looks machine-made: cards, tags and little lines everywhere. What
 6. **No words about what is in sight** ("22 pages searched", a sentence under a picture of the same thing). Words are for what can cost work and for what can't be seen.
 7. **The section's colour isn't spent further**: the window's light, the title or its band, links, tasks and bullets, the chosen row, the answer's button. A new part takes none for itself.
 8. **Depth stays three**: the sheet on the desk, a card on the sheet, what is over the page. Nothing else is raised and nothing glows; no gradient but the desk's light and Color's band.
+   (Raised gives way here, and in 7, on purpose: photos and the open page's row are raised too, code is pressed in, light lies on paper and cards, and a card with a colour is filled with it. It has these and no more.)
 9. **Nothing is taken from someone who can't see it**: what still says where one is, is hidden from the eye (as `.page-path` is), not from a screen reader, and a control never goes.
 
 | File | What is in it |
 |---|---|
-| `src/look.css` | Every colour, size, shadow and font, as variables; the two looks, dark, more contrast, paper; the rule that nothing moves |
+| `src/look.css` | Every colour, size, shadow and font, as variables; the three looks, dark, more contrast, paper; the rule that nothing moves |
 | `src/styles.css` | The window: desk, sidebar, sheet, cover, head, notices, dialogs; what a chosen row is |
 | `src/page-width.css` | A wide page: what of it is wider, and nothing else |
 | `src/paper.css` | The page on paper: what of the app isn't there, and what may not be cut off |
@@ -31,7 +32,8 @@ No design that looks machine-made: cards, tags and little lines everywhere. What
 ## Adding a part
 
 - **Something over the page** (a panel, a window that asks): `--popup`, no border, `--popup-shadow` (a small one) or `--dialog-shadow` with `--scrim` behind it. Corners 16 px for a dialog, `--radius` for a menu.
-- **Something on the page** (a card): `--card`, `1px solid var(--card-line)`, `--card-shadow`. In the light Plain draws the line and Color the shadow; in the dark neither draws a line, and a card is told by its lighter tone ("In the dark"). First ask whether it needs a box at all ("What we don't do", 3 and 4).
+- **Something on the page** (a card): `--card-paint` behind it, `border: 1px solid; border-color: var(--card-line)` (apart: it may be one colour or three, for top, sides and bottom, and `border` takes only one), `--card-shadow`, `--radius-block`. Plain has the line in the light and none in the dark, Color a shadow and no line, Raised both; in the dark a card is told by its lighter tone ("In the dark").
+- **A ground of its own that can stand in a card** (a small sheet, a plate, a list): add it to the list in `look.css`, "What has a ground of its own in it", or its words are white on it in a filled card; and let it say `color: var(--text)` and `caret-color: var(--text)` itself, which are inherited as colours, not as names. `look.browser.test.tsx`, `IN_CARDS`, has one of each. First ask whether it needs a box at all ("What we don't do", 3 and 4).
 - **Something tinted with a colour** (a callout block, a line that came or went): `color-mix(in oklab, <the colour> var(--tint-block), var(--tint-under-block))`, with the `--tint-*` name that fits; never a share or a ground of its own, or it is grey in the dark.
 - **Something that tells two alike apart** (`Day (2)`): `.twin-mark`, muted, of ordinary weight.
 - **A list with a chosen row**: give that row the class `chosen` (or add its selector to the list in `styles.css`). It is filled as the look has it, and everything in it has the ordinary names with the right values: `--text`, `--muted`, `--danger`, `--hover`, `--focus`. Write nothing about it yourself.
@@ -42,13 +44,13 @@ No design that looks machine-made: cards, tags and little lines everywhere. What
 
 ## The names
 
-- **Surfaces:** `--desk`, `--lit` (its top), `--window` (both, as a background: the pane's); `--sidebar-bg` the same for the sidebar, which `--through` thins ("Glass"); `--bg` the sheet; `--card`, `--code-bg`, `--popup`, `--button`. See-through, over any of them: `--panel` a quiet box, `--hover`, `--active`.
+- **Surfaces:** `--desk`, `--lit` (its top), `--window` (both, as a background: the pane's); `--sidebar-bg` the same for the sidebar, which `--through` thins ("Glass"); `--bg` the sheet and `--card`, one plain colour each, for whatever is mixed into them; `--sheet` and `--card-paint`, how the two are painted (whole backgrounds, a gradient in Raised: never in a `color-mix`); `--code-bg`, `--popup`, `--button`. See-through, over any of them: `--panel` a quiet box, `--hover`, `--active`.
 - **Ink:** `--text`; `--muted` second text, 4.5 : 1 on every surface; `--faint` icons, boxes and lines that mean something, 3 : 1, never for words; `--border` hairlines that only divide; `--title`.
 - **The section's colour:** `--accent` words (links, the path, numbers of a list), `--accent-fill` behind `--on-accent` and for marks (bullets, boxes, the drop line), `--accent-hover`, `--done`, `--focus` the keyboard's ring, `--selection`, `--sign` a section's chip, `--link-line` the line under a link that no colour tells. **Red:** `--danger`, `--danger-fill` with `--on-danger`.
-- **Where the looks differ:** `--chosen`, `--on-chosen`, `--chosen-focus`, `--chosen-sign`; `--head` and `--head-*` (what is behind the head, its ink, its room); `--card-head` and `--card-head-*` (the same for a subpage's card); `--card-line`, `--card-inset`, `--card-shadow`; `--task`, `--task-corner`, `--half-*` (a task's box); `--lit`, `--desk`, `--size-title`.
-- **Notices:** `--warning-bg/-border` (it can cost work), `--error-bg/-border`; a hint is `--panel`. **Code:** `--code-comment/keyword/string/number/name/type`. **Callout blocks:** `--craft-color-blue/green/amber/red/purple/gray`, whole, the same in both looks; its marks have some of the text's in it (`--callout-ink`). The Obsidian snippet has the light ones (`palette.test.ts`). **A colour as a surface:** `--tint-block`, `--tint-card`, `--tint-edge` (a coloured card's line), `--tint-came`, `--tint-went` say how much of the colour, and `--tint-under-block`, `--tint-under-card`, `--tint-under-edge` what it is mixed into. **Found:** `--mark` what matches (and `==highlight==`), `--found` with `--on-found` the match ⌘F or the search is at.
+- **Where the looks differ:** `--chosen`, `--on-chosen`, `--chosen-focus`, `--chosen-sign`; `--row`, `--row-shadow` (the open page's row in the sidebar); `--button-fill`, `--on-button-fill` (the filled button); `--title-shadow`, `--photo-shadow`, `--photo-paper`; `--deep-*` (a card filled with its colour), `--on-deep`; `--selected` (the ring around what is selected as a whole: it stands on what the thing stands on), `--drop-edge` (beside the line where a dragged block lands, which goes over anything), `--divider`, `--card-head-mark` and `--card-head-on-mark` (what ⌘F found in a subpage's name); `--task-open`; `--head` and `--head-*` (what is behind the head, its ink, its room); `--card-head` and `--card-head-*` (the same for a subpage's card); `--card-line`, `--card-inset`, `--card-shadow`; `--task`, `--task-corner`, `--half-*` (a task's box); `--lit`, `--desk`, `--size-title`.
+- **Notices:** `--warning-bg/-border` (it can cost work), `--error-bg/-border`; a hint is `--panel`. **Code:** `--code-comment/keyword/string/number/name/type`. **Callout blocks:** `--craft-color-blue/green/amber/red/purple/gray`, whole, the same in every look; its marks have some of the text's in it (`--callout-ink`, `--tint-ink`). The Obsidian snippet has the light ones (`palette.test.ts`). **A colour as a surface:** `--tint-block`, `--tint-card`, `--tint-edge` (a coloured card's line), `--tint-came`, `--tint-went` say how much of the colour, and `--tint-under-block`, `--tint-under-card`, `--tint-under-edge` what it is mixed into. **Found:** `--mark` what matches (and `==highlight==`), `--found` with `--on-found` the match ⌘F or the search is at.
 - **Type:** `--font`, `--font-code`; `--size-text` (16 px, line `--line-text`) and what follows it: `--size-title` 38 (Color 40), `--size-heading-1/2/3` 28, 21, 17. The window: `--size-ui` 13, `--size-small` 12, `--size-dialog-title` 17, `--size-search` 17. A person enlarges a page with ⌘+ (`ui/useTextSize.ts` sets `--size-text` alone, 13 to 24 px; the window's sizes stay): on the page, size things in `em`.
-- **Room:** `--column` 640, `--page-left`, `--page-right`, `--around` and `--above` (the desk around the sheet), `--sidebar`, `--radius` 12, `--radius-small` 7, `--radius-sheet` 22. Everything on the page starts at `--page-left`; a block's handle lives in it.
+- **Room:** `--column` 640, `--page-left`, `--page-right`, `--around` and `--above` (the desk around the sheet), `--sidebar`, `--radius` 12 (menus, notices), `--radius-small` 7, `--radius-block` 12 (what stands on the page: 16 in Raised; code and a subpage's card are 2 px rounder), `--radius-sheet` 22 (28 in Raised). Everything on the page starts at `--page-left`; a block's handle lives in it.
 
 ## A section's colour
 
@@ -58,6 +60,20 @@ A section is a row at the sidebar's top level. Its colour is the one its icon ha
 - **No colour** is graphite with a trace of blue, and has to look finished: most sections have no icon. A link then has a line under it.
 - Colours are made with OKLCH from `--hue` and `--strength`, so the same steps of lightness hold in every hue. Where the look without a colour needs another lightness, `--shows` (1 or 0) says which it is.
 - An element with a `data-look` of its own has all the names of that look: the pictures in Settings are drawn that way.
+
+## Raised
+
+Paper on a desk that light falls on through blinds: the idea of the app's name (relief) and of its poster. What it adds to the names, and why each is as it is:
+
+- **The light** (`--beams`) is one still picture as wide as the window. The sidebar and the pane each paint their own part of it (macOS's glass needs them apart), so it runs on across the edge between them; the pane's is laid from the right and from the border's edge, or a scroll bar would move it. It comes in under a strip of `--lit` (`--beams-in`), which the title bar has too, so nothing is cut off at the window's top. Where the wallpaper or macOS's glass shows in the sidebar, there is none of it there. Nothing about it is `fixed`, blurred or redrawn while a page is scrolled.
+- **The sheet** is lit at its top only (640 px, and the light is painted there alone), and `--bg` from there on, however long the page is: what is mixed into `--bg` is right wherever it stands.
+- **Raised:** cards, subpages, link cards, photos, the open page's row; each with one soft shadow that falls from it. A card that is darker than white (filled, or in the dark) has its upper edge lit. The edges are the border's own colours (`--card-line`: top, sides, bottom), never lines in a shadow: each of those is painted as a shape of its own with every part of a page that comes into sight ("What it costs"). Code is deeper than the page by its tone. Nothing else.
+- **A card with a colour is that colour** (`--deep-*`), lit from its upper left corner, the same in the dark, and read in white. Every point of each of the six holds white at 4.5 : 1, and that is what sets how light they can be: amber is burnt, and red begins at a deep orange. Red runs as the app's icon does: amber, red, violet. Colour blocks stay flat and pale: they are for reading, a card is for seeing.
+- **On a filled card** every ink name is white or a veil of dark (the ring of what is selected in it, a divider, what ⌘F found: these too), set in `look.css` for the card alone. What has a ground of its own in it (a card without a colour, a colour block, a subpage, code, a link card, a plate with buttons) gets the page's inks back (`--ink-*`), and the highlighter is a whole yellow with dark words.
+- **Colour is on what one touches**: a tick, a bullet, the keyboard's ring, one red in every section. A section's own colour is its chip and a trace in links, which have a line under them always. The filled button is ink, not red: red would say that the answer deletes something.
+- **More contrast** (macOS) takes the light, the shadows and the filled cards away and draws edges, as in the other two. **On paper** it is Plain.
+
+`look.browser.test.tsx` measures what WebKit painted on a card of each colour, low and tall (`painted`), and every word of what can stand in one.
 
 ## In the dark
 
@@ -69,7 +85,7 @@ The same names; what differs from the light, and why (coloured blocks with outli
 - What came and what went in a change (`--tint-came`, `--tint-went`) follow the first rule, in the window of proposals and in a page's earlier versions alike.
 - Left as it was, on purpose: the sheet's thin light edge (the desk's top is as dark as the sheet in Plain, so the edge is what parts them), a table's frame and rules (they are the table), the filled answer's button, the highlighter's yellow.
 
-`look.browser.test.tsx`, "Callout blocks in the dark", holds the first two.
+`look.browser.test.tsx`, "Callout blocks in the dark", holds the first two. (Raised lights a card's upper edge in the dark too, and fills one that has a colour.)
 
 ## Glass
 
@@ -89,7 +105,7 @@ macOS's own glass (`NSGlassEffectView`, macOS 26 and later) behind the sidebar a
 - **How** (`src-tauri/src/glass.rs`): one glass view under the web view, as wide as the sidebar, as tall as the window. Glass shows what is behind a window only in a window that isn't opaque, and under the title bar only when the content reaches up there; so while it shows, the window isn't opaque, its content has the whole window, the web view keeps its place under the bar, and a box in `--lit` fills the bar's part over the page. All of that is taken back when it goes off.
 - **Off by itself, and back when that ends:** the sidebar hidden or over the page in a narrow window (nothing is glass then and the window is opaque again), full screen, Low Power Mode, "Reduce transparency". Rust hears of these from macOS and tells the page (`relievo://glass`).
 - **The page's side** (`ui/useGlass.ts`): it tells Rust the person's choice and the sidebar's width, and while glass shows `<html>` has `data-glass`: `--through` is 0.2 and `<html>` paints nothing. `--through` thins `--sidebar-bg`, which `.sidebar` paints itself; the pane paints `--window`, always whole, and `.app` paints nothing.
-- What is read on it is stronger by as much: `.sidebar` and `.page-nav` have `--muted-through` for `--muted`, the sidebar's chosen row `--on-chosen-through`, and a section's chip is darker by `--sign-through`. The test "see-through" holds 4.5 : 1 and 3 : 1 at 0.2 with white and with black behind, in both looks, light and dark.
+- What is read on it is stronger by as much: `.sidebar` and `.page-nav` have `--muted-through` for `--muted`, the sidebar's chosen row `--on-chosen-through`, and a section's chip is darker by `--sign-through`. The test "see-through" holds 4.5 : 1 and 3 : 1 at 0.2 with white and with black behind, in every look, light and dark.
 - The window's colour reaches Rust by its name (`--lit`, `ui/useWindowColour.ts`, `window_colour`), since `<html>` paints nothing under glass.
 
 **What it costs** (the release build in its real window on a Mac with an Apple chip, macOS 27.3, 2026-12-23, glass off and on by turns, both looks, a still picture in a plain window behind the app's; `node test/perf/weight.mjs <app> --glass off,on --behind <picture> --parts front,typing,video,scroll`):
@@ -107,7 +123,7 @@ macOS's own glass (`NSGlassEffectView`, macOS 26 and later) behind the sidebar a
 
 ## Rules
 
-- What is read keeps 4.5 : 1 and what is recognised 3 : 1: in both looks, light and dark, all nine hues and none, on the surface it stands on, the brightest spot of a gradient too.
+- What is read keeps 4.5 : 1 and what is recognised 3 : 1: in every look, light and dark, all nine hues and none, on the surface it stands on, the brightest spot of a gradient too.
 - Nothing blurs, filters or moves while it is looked at (for the graphics chip's sake); macOS's glass is there only for who turns it on ("Glass"). Depth is three fixed shadows: the sheet's, a card's, a popup's.
 - One filled button in a notice or a dialog, the answer the app would give. Of hints and questions, one at a time under the title; what is about edits never waits.
 - A focused control has a ring (`--focus`; it goes while the mouse is used, `ui/useFocusRing.ts`). A menu's rows are 30 px.
@@ -140,6 +156,8 @@ A release build in its real window on a Mac with an Apple chip, macOS 27.3, 2026
 | hidden | 0.1 | 0 | |
 | typing, 9 letters a second | 14 | 0.6 | the page's thread is at work 7 % of the time, a third of it in our code: the letter, and the recovery copy after each (8 KB flushed to disk) |
 | scrolling a page of 24 pictures | 14 to 18 | 0.4 | WebKit's scrolling; ours is under 1 % |
+
+**Raised against Plain** (0.2.0, 2026-12-26, by turns, the same build; `--looks raised,plain --scroll Raised,Pictures --appearance light`): in front, typing, and scrolling a page of 24 pictures: the same, within a point of a core. Scrolling a page made to be dense (24 parts, each a coloured card with four tasks, three photos, two subpages, a card and code): in the light 34.0 % of a core against 34.4, in the dark 35.7 against 35.1; 1.8 % of the graphics chip against 1.5; 4 % more instructions. (Means of two and four runs; one run of the same build differs from the next by up to 5 points of a core, its instructions by 1 %.) All of it is WebKit painting cards that come into sight. With one part switched off at a time: the light on the desk and the light on cards and sheet cost nothing; a soft shadow costs a little; **a sharp line drawn as a shadow (an inset edge, a ring) costs the most**, since each is a rounded shape of its own; the same line as the box's border is far cheaper, and one colour all round is the cheapest. A new raised thing: one soft shadow, edges by `border`.
 
 - **Memory:** 0.22 GB after the start (0.27 with 5,000 pages), 0.19 (0.23) three minutes later behind other windows; about 0.25 GB more while a caret is in the page, which WebKit's graphics process takes for a bare web view too; 0.28 to 0.35 with 24 large pictures.
 - **To the first page that can be used,** by turns, twelve starts each: 1.09 s before and 1.00 after the title bar's colour stopped being read from a canvas with 40 pages (the ranges overlap), 1.19 and 0.83 with 5,000. About 0.3 s of it is before the page is asked for, and 0.4 s WebKit's graphics process starting.

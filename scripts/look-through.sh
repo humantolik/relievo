@@ -23,8 +23,10 @@ for place in filter(None, places):
         for name in names:
             path = os.path.join(folder, name)
             data = open(path, "rb").read()
-            # As UTF-8 and as UTF-16, whatever else is in the file.
-            told = "\n".join([path[len(place):], data.decode("utf-8", "ignore"), data.decode("utf-16-le", "ignore")])
+            # As UTF-8 and as UTF-16 (from an even and an odd byte), whatever else is in the file.
+            # What isn't text keeps its place: with it left out, letters that aren't neighbours
+            # made a word in the packed page (0.2.0).
+            told = "\n".join([path[len(place):], data.decode("utf-8", "replace"), data.decode("utf-16-le", "replace"), data[1:].decode("utf-16-le", "replace")])
             told = unicodedata.normalize("NFC", told).lower()
             for word in words:
                 if word in told: bad = 1; print(f"NO: “{word}” in {path}, {told.count(word)} times")

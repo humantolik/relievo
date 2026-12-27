@@ -26,6 +26,7 @@ const COMMANDS = {
   "dark-appearance": ["Dark Appearance", ["темний вигляд", "темне оформлення", "темна тема", "темний режим", "нічний режим", "dark look", "dark mode", "dark theme"]],
   "light-appearance": ["Light Appearance", ["світлий вигляд", "світле оформлення", "світла тема", "світлий режим", "денний режим", "light look", "light mode", "light theme"]],
   "system-appearance": ["Appearance as macOS Has It", ["вигляд як у системі", "оформлення як у системі", "системна тема", "автоматична тема", "look as macOS has it", "system look", "system theme", "automatic appearance"]],
+  "raised-look": ["Raised Look", ["об'ємний вигляд", "обʼємний вигляд", "рельєфний вигляд", "look raised"]],
   "plain-look": ["Plain Look", ["простий вигляд", "звичайний вигляд", "просте оформлення", "look plain"]],
   "colour-look": ["Color Look", ["кольоровий вигляд", "кольорове оформлення", "colour look", "look color"]],
   "text-larger": ["Larger Text", ["більший текст", "збільшити текст", "більший шрифт", "bigger text", "increase text size", "zoom in", "font size"]],

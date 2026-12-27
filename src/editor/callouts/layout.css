@@ -140,9 +140,10 @@
   aspect-ratio: var(--shape);
   /* (Only one tall photo alone has room beside it: it stands in the middle.) */
   margin: 0 var(--gap) var(--gap) max(0px, min((100% - 180px) * 9999, (100% - var(--gap)) * var(--before, 0)));
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
   vertical-align: top;
   background: var(--panel);
+  box-shadow: var(--photo-shadow);
 }
 
 /* The picture lies over its tile instead of filling it from inside: with a
@@ -159,7 +160,9 @@
   height: 100% !important;
   min-height: 0;
   max-height: none;
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
+  /* (Its shadow is its tile's.) */
+  box-shadow: none;
   object-fit: contain;
 }
 
@@ -169,6 +172,7 @@
   aspect-ratio: auto;
   border-radius: 0;
   background: none;
+  box-shadow: none;
 }
 
 .milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block > .image-wrapper {
@@ -176,8 +180,9 @@
   min-width: 0;
   max-width: none;
   aspect-ratio: var(--shape);
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
   background: var(--panel);
+  box-shadow: var(--photo-shadow);
 }
 
 .milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block > .image-wrapper > .image-resize-handle {
@@ -194,7 +199,7 @@
    (selectedBlocks.css): the next Backspace removes it. */
 .milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo:is(.selected, .ProseMirror-selectednode):not(.milkdown-image-block),
 .milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block.selected > .image-wrapper {
-  outline: 2px solid var(--accent-fill);
+  outline: 2px solid var(--selected);
   outline-offset: 2px;
 }
 
@@ -239,7 +244,7 @@
 .milkdown .ProseMirror span.layout-photo[data-missing-picture] {
   padding: 0;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
 }
 
 .milkdown .ProseMirror blockquote.callout[data-callout="gallery"] .layout-photo.milkdown-image-block[data-missing-picture] > .image-wrapper {
@@ -256,7 +261,7 @@
   justify-content: center;
   padding: 8px;
   border: 1px dashed var(--faint);
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
   text-align: center;
 }
 
@@ -423,6 +428,7 @@
   margin-left: -2px;
   border-radius: 2px;
   background: var(--accent-fill);
+  box-shadow: 0 0 0 1.5px var(--drop-edge);
   pointer-events: none;
 }
 

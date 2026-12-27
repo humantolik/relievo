@@ -19,7 +19,7 @@ A calm notebook of blocks for the Mac, kept in plain Markdown files you own.
 - Search with ⌘K, find and replace on a page, and one list of all open tasks.
 - Earlier versions of each page, and a Trash you can restore from.
 - It notices when another program changes a page, and never picks a winner for you.
-- Two looks, each of them light or dark.
+- Three looks, each of them light or dark: raised paper, as in the pictures here, or one of two flatter ones.
 - Claude and other AI agents can read a notebook and *propose* changes, which wait for your yes. This part isn't in the download yet: you [build it yourself](docs/connector.md).
 
 <p align="center"><img src="docs/pictures/shot-blocks.jpg" alt="The app: a page in two columns with tasks, a table and a colored block"></p>
@@ -35,9 +35,9 @@ You need a Mac with an Apple chip and macOS 26 or newer. It is made and tested o
 
 You do step 3 once for each version you download. The button is there for about an hour after step 2.
 
-## This is 0.1.0
+## This is 0.2.0
 
-It is an early version, made by one person with Claude. Keep a copy of notes that matter, as you would with any new app.
+New in it: the raised look. It is still an early version, made by one person with Claude. Keep a copy of notes that matter, as you would with any new app.
 
 Not there yet: automatic updates (check Releases now and then), sync, warnings about iCloud conflict copies, an Obsidian style for colored blocks, databases, Windows. [FORMAT.md](FORMAT.md) already describes some of these: it is the plan for the files, not only what is built.
 

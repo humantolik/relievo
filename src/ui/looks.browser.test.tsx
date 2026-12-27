@@ -1,4 +1,4 @@
-// The two looks in the whole app: how one is chosen and kept, where a section's
+// The looks in the whole app: how one is chosen and kept, where a section's
 // colour comes from, and the cover. That everything is clear in both, whatever the
 // hue, is look.browser.test.tsx's.
 
@@ -96,13 +96,16 @@ describe("the look is chosen in Settings", () => {
   test("⌘, opens them; a click shows the other look at once and keeps it for the next start, and nothing of it is in the notebook", async () => {
     await start();
     await open("Avocado");
-    expect(html.dataset.look).toBe("plain");
+    expect(html.dataset.look).toBe("raised");
     const names = await ws.list("");
     await userEvent.keyboard("{Meta>},{/Meta}");
     await expect.poll(() => dialog()?.getAttribute("aria-labelledby")).toBeTruthy();
-    expect(all(".look-name").map((el) => el.textContent)).toEqual(["Plain", "Color"]);
-    expect([radio("Plain").checked, document.activeElement === radio("Plain")]).toEqual([true, true]);
-    await userEvent.click(all(".look-picture")[1]!);
+    expect(all(".look-name").map((el) => el.textContent)).toEqual(["Raised", "Plain", "Color"]);
+    expect([radio("Raised").checked, document.activeElement === radio("Raised")]).toEqual([true, true]);
+    // (Side by side, each button on its picture's name's line.)
+    const [pictures, buttons] = [all(".look-picture"), all('.look-option input')].map((els) => els.map((el) => el.getBoundingClientRect()));
+    expect([new Set(pictures!.map(({ top }) => top)).size, buttons!.every((b, i) => b.top >= pictures![i]!.bottom && b.right <= pictures![i]!.right)]).toEqual([1, true]);
+    await userEvent.click(all(".look-picture")[2]!);
     expect([html.dataset.look, radio("Color").checked]).toEqual(["colour", true]);
     await expect.poll(() => ws.lookKept()).toBe("colour");
     await userEvent.click(button("Done"));
@@ -114,7 +117,7 @@ describe("the look is chosen in Settings", () => {
     await open("Plain");
     looks.stop();
     expect(looks.seen.filter((look) => look !== null)).toEqual(expect.arrayContaining(["colour"]));
-    expect(looks.seen).not.toContain("plain");
+    expect(looks.seen).not.toContain("raised");
     expect([changes(), await ws.list("")]).toEqual([[], names]);
   });
 
@@ -124,11 +127,13 @@ describe("the look is chosen in Settings", () => {
     await expect.poll(() => host.querySelector(".ProseMirror p")).toBeTruthy();
     await userEvent.click(one(".ProseMirror p"));
     await act(async () => emit(MENU_EVENT, "settings"));
-    await expect.poll(() => document.activeElement).toBe(radio("Plain"));
+    await expect.poll(() => document.activeElement).toBe(radio("Raised"));
+    await userEvent.keyboard("{ArrowRight}");
+    expect([html.dataset.look, document.activeElement === radio("Plain")]).toEqual(["plain", true]);
     await userEvent.keyboard("{ArrowRight}");
     expect([html.dataset.look, document.activeElement === radio("Color")]).toEqual(["colour", true]);
-    await userEvent.keyboard("{ArrowLeft}");
-    expect(html.dataset.look).toBe("plain");
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+    expect(html.dataset.look).toBe("raised");
     // Tab stops at each group once, as in any.
     await userEvent.keyboard("{Tab}");
     expect(document.activeElement).toBe(light("As macOS has it"));
@@ -136,8 +141,8 @@ describe("the look is chosen in Settings", () => {
     await userEvent.keyboard("{Tab}{Tab}{Tab}{Tab}");
     expect(document.activeElement?.textContent).toBe("Done");
     await userEvent.keyboard("{Shift>}{Tab}{Tab}{Tab}{Tab}{Tab}{/Shift}");
-    expect(document.activeElement).toBe(radio("Plain"));
-    await userEvent.keyboard("{ArrowRight}{Tab}{Tab}{Tab}{Tab}{Tab}");
+    expect(document.activeElement).toBe(radio("Raised"));
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}{Tab}{Tab}{Tab}{Tab}{Tab}");
     expect(document.activeElement?.textContent).toBe("Done");
     await userEvent.keyboard("{Enter}");
     expect(dialog()).toBeNull();
@@ -167,11 +172,36 @@ describe("the look is chosen in Settings", () => {
     await userEvent.click(button("Settings"));
     const heads = () => all(".look-head").map((el) => getComputedStyle(el).backgroundImage !== "none");
     const chosen = () => all(".look-row.chosen").map((el) => getComputedStyle(el).backgroundColor);
-    const before = chosen();
-    expect(heads()).toEqual([false, true]);
-    expect(before[0]).not.toBe(before[1]);
-    await userEvent.click(radio("Color"));
-    expect([heads(), chosen()]).toEqual([[false, true], before]);
+    /** A card with a colour: filled with it, or tinted; and the words' lines on it. */
+    const cards = () => all(".look-card").map((el) => [getComputedStyle(el).backgroundImage !== "none", getComputedStyle(el.querySelector(".look-line")!).backgroundColor]);
+    const [rows, filled] = [chosen(), cards()];
+    expect(heads()).toEqual([false, false, true]);
+    expect(new Set(rows).size).toBe(3);
+    expect(filled.map(([fill]) => fill)).toEqual([true, false, false]);
+    expect(filled[0]![1]).not.toBe(filled[1]![1]);
+    for (const look of ["Color", "Plain", "Raised"]) {
+      await userEvent.click(radio(look));
+      expect([heads(), chosen(), cards()], look).toEqual([[false, false, true], rows, filled]);
+    }
+  });
+
+  // (The last line was cut and Done out of sight in the window the app opens with.)
+  test.each([[1200, 768], [1440, 700], [900, 600], [760, 400]])("all of them, Done too, are in a window of %i by %i, or can be scrolled to; the keyboard has one ring", async (width, height) => {
+    await page.viewport(width, height);
+    await start(FILES, (ws) => void Object.assign(ws.glass, { there: true, kept: "painted" }));
+    await open("Plain");
+    await userEvent.keyboard("{Meta>},{/Meta}");
+    await expect.poll(dialog).toBeTruthy();
+    const [box, done] = [dialog()!.getBoundingClientRect(), button("Done").getBoundingClientRect()];
+    expect([box.top >= 0, box.bottom <= height]).toEqual([true, true]);
+    if (height >= 700) expect([dialog()!.scrollHeight <= dialog()!.clientHeight, done.bottom < box.bottom]).toEqual([true, true]);
+    else {
+      button("Done").scrollIntoView();
+      expect(button("Done").getBoundingClientRect().bottom).toBeLessThanOrEqual(height);
+    }
+    await userEvent.keyboard("{Tab}{Shift>}{Tab}{/Shift}");
+    const rings = all(".look-option, .look-option *").filter((el) => getComputedStyle(el).outlineStyle !== "none");
+    expect(rings).toEqual([radio("Raised")]);
   });
 
   test("before a folder is chosen too, where the other shortcuts do nothing", async () => {
@@ -245,7 +275,7 @@ describe("the look is chosen in Settings", () => {
     await expect.poll(() => light("As macOS has it")?.checked).toBe(true);
     await userEvent.click(light("Dark"));
     await expect.poll(() => light("Dark").checked).toBe(true);
-    expect([chose(), html.dataset.look, ws.lookKept()]).toEqual([["dark"], "plain", null]);
+    expect([chose(), html.dataset.look, ws.lookKept()]).toEqual([["dark"], "raised", null]);
     await userEvent.click(button("Done"));
     await command("light appearance", "Light Appearance");
     await expect.poll(chose).toEqual(["dark", "light"]);
@@ -254,11 +284,13 @@ describe("the look is chosen in Settings", () => {
     await userEvent.click(light("As macOS has it"));
     await expect.poll(chose).toEqual(["dark", "light", null]);
     await userEvent.click(button("Done"));
-    // The two designs are commands as well, the one that isn't on.
-    await command("look", "Color Look");
-    await expect.poll(() => ws.lookKept()).toBe("colour");
+    // The designs are commands as well, those that aren't on.
     await command("look", "Plain Look");
     await expect.poll(() => ws.lookKept()).toBe("plain");
+    await command("look", "Raised Look");
+    await expect.poll(() => ws.lookKept()).toBe("raised");
+    await command("color look", "Color Look");
+    await expect.poll(() => ws.lookKept()).toBe("colour");
     expect(chose()).toHaveLength(3);
   });
 
@@ -305,10 +337,10 @@ describe("the look is chosen in Settings", () => {
     await expect.poll(() => host.querySelector('.settings-dialog [role="alert"]')).toBeNull();
   });
 
-  test.each([["a look of a newer app", "aurora"], ["not even a name", 7]])("%s is taken for Plain, and stays in the settings", async (_, kept) => {
+  test.each([["a look of a newer app", "aurora"], ["not even a name", 7]])("%s is taken for Raised, and stays in the settings", async (_, kept) => {
     await start(FILES, (ws) => ws.keepLook(kept));
     await open("Plain");
-    expect([html.dataset.look, ws.lookKept()]).toEqual(["plain", kept]);
+    expect([html.dataset.look, ws.lookKept()]).toEqual(["raised", kept]);
   });
 
   test("nothing is shown until it is known", async () => {
@@ -453,6 +485,18 @@ describe("the wallpaper behind the sidebar", () => {
     await expect.poll(still).toBe(true);
     await act(async () => void (await emit("relievo://glass", "painted")));
     await expect.poll(still).toBe(false);
+  });
+
+  // (It was asked for as dark always: in the light the names stood on a dark grey.)
+  test("is as light or as dark as the window is, and made again when that changes", async () => {
+    await commands.emulateMedia({ colorScheme: "light" });
+    await start(FILES, (ws) => void Object.assign(ws.glass, { there: true, kept: "still" }));
+    await open("Plain");
+    await expect.poll(still).toBe(true);
+    const asked = () => [...new Set(ws.calls.filter(({ cmd }) => cmd === "still_picture").map(({ args }) => args.dark))];
+    expect(asked()).toEqual([false]);
+    await commands.emulateMedia({ colorScheme: "dark" });
+    await expect.poll(asked).toEqual([false, true]);
   });
 
   test("is one of three choices in Settings, by its name", async () => {
@@ -758,7 +802,7 @@ describe("a page's cover", () => {
     await expect.poll(() => host.querySelector(".ProseMirror > p")?.textContent).toBe("Text.");
   };
 
-  test.each(["plain", "colour"] as const)("is the top of the sheet, from edge to edge, where `cover-y` says, and nothing moves for it (%s)", async (look) => {
+  test.each(["raised", "plain", "colour"] as const)("is the top of the sheet, from edge to edge, where `cover-y` says, and nothing moves for it (%s)", async (look) => {
     await start(COVERS, (ws) => ws.keepLook(look));
     serve();
     await expect.poll(() => row("Cover")).toBeTruthy();

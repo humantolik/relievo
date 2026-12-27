@@ -2,7 +2,7 @@
   "name": "relievo",
   "description": "A calm notebook of blocks, kept in plain Markdown files you own",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "repository": "github:humantolik/relievo",
   "type": "module",

@@ -314,7 +314,7 @@ describe("colours", () => {
     for (const n of [0, 1, 2]) expect(background(n), String(n)).toBe("rgba(0, 0, 0, 0)");
     for (const n of [0, 1, 2]) expect(getComputedStyle(quote(n), "::before").content, String(n)).toBe("none");
     // With a little of the text's in it.
-    const ink = (name: string) => colour(`color-mix(in oklab, var(--craft-color-${name}) 85%, var(--text))`);
+    const ink = (name: string) => colour(`color-mix(in oklab, var(--craft-color-${name}) var(--tint-ink), var(--text))`);
     expect(getComputedStyle(quote(1).querySelector(".callout-icon")!).color).toBe(ink("amber"));
     expect(getComputedStyle(quote(2).querySelector(".callout-icon")!).color).toBe(ink("gray"));
     // The text starts where the title does, right of the icon.

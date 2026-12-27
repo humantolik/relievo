@@ -6,7 +6,10 @@
 //   node test/perf/weight.mjs <path to Relievo.app>
 //     --parts start,front,behind,hidden,typing,scroll,minutes   (default: all but minutes)
 //     --notebooks small,big      the headless app's notebook, and one of 5,000 generated pages
-//     --looks plain,colour
+//     --looks raised,plain,colour
+//     --scroll Pictures,Raised   what is scrolled: 24 large pictures, or cards, photo grids,
+//                                subpages, code and tasks (what a look may give a shadow)
+//     --appearance light       or dark; without it, as macOS is now (the results say which)
 //     --glass off,on             macOS's glass behind the sidebar (Settings): each is measured
 //     --behind photo.jpg         a plain window with that picture right under the app's, so every
 //                                run has the same thing behind it; the part `video` plays a
@@ -37,8 +40,10 @@ const { values: options, positionals } = parseArgs({
   options: {
     parts: { type: "string", default: "start,front,behind,hidden,typing,scroll" },
     notebooks: { type: "string", default: "small,big" },
-    looks: { type: "string", default: "plain,colour" },
+    looks: { type: "string", default: "raised,plain,colour" },
+    scroll: { type: "string", default: "Pictures" },
     glass: { type: "string", default: "off" },
+    appearance: { type: "string" },
     behind: { type: "string" },
     out: { type: "string" },
     pictures: { type: "string" },
@@ -76,7 +81,7 @@ function writePage(root, rel, text) {
   writeFileSync(path.join(root, rel), text);
 }
 
-/** The two pages everything is measured on, the same in both notebooks. */
+/** The pages everything is measured on, the same in both notebooks. */
 function measuredPages(root) {
   const rnd = numbers(7);
   const line = (n) => Array.from({ length: n }, () => WORDS[rnd(WORDS.length)]).join(" ");
@@ -91,6 +96,14 @@ function measuredPages(root) {
     pictures.push(`![](Pictures/_assets/p${i}.png)`, "", `${line(25)}.`, "");
   }
   writePage(root, "Pictures.md", pictures.join("\n"));
+  const raised = ["Ready to be weighed.", ""];
+  const colours = ["blue", "green", "amber", "red", "purple", "gray"];
+  for (let i = 0; i < 24; i++) {
+    const photo = (n) => `![](Pictures/_assets/p${(i * 3 + n) % 24}.png)`;
+    raised.push(`## ${line(3)}`, "", `> [!card|${colours[i % 6]}]+ ${line(2)}`, `> ${line(12)}`, ">", ...[1, 2, 3, 4].map((n) => `> - [${n % 2 ? "x" : " "}] ${line(4)}`), "");
+    raised.push(`> [!gallery]`, `> ${photo(0)} ${photo(1)} ${photo(2)}`, "", "[Weight](Weight.md)", "", "[Pictures](Pictures.md)", "", `> [!card] ${line(2)}`, `> ${line(12)}`, "", "```js", `const a${i} = 1;`, "```", "");
+  }
+  writePage(root, "Raised.md", raised.join("\n"));
 }
 
 function makeNotebook(kind) {
@@ -147,7 +160,7 @@ const placeFile = (root) => path.join(data, "place", `${createHash("sha256").upd
 async function launch(root, look, page, glass = "off") {
   rmSync(HOME, { recursive: true, force: true });
   mkdirSync(path.dirname(placeFile(root)), { recursive: true });
-  writeFileSync(path.join(data, "settings.json"), JSON.stringify({ workspace: root, look, glass: glass === "on" ? true : glass === "still" ? "still" : false }));
+  writeFileSync(path.join(data, "settings.json"), JSON.stringify({ workspace: root, look, glass: glass === "on" ? true : glass === "still" ? "still" : false, ...(options.appearance ? { appearance: options.appearance } : {}) }));
   writeFileSync(placeFile(root), JSON.stringify({ page, block: null, offset: 0, open: [], sidebarWidth: null, sidebarHidden: false }));
   execFileSync("open", ["-n", "--env", `HOME=${HOME}`, APP]);
   for (let i = 0; i < 400; i++) {
@@ -379,8 +392,9 @@ async function weighOne(kind, look, glass = "off") {
     await ask(`behind ${pid} none`);
     await quit(pid);
   }
-  if (parts.has("scroll")) {
-    pid = await launch(root, look, "Pictures.md", glass);
+  for (const scrolled of parts.has("scroll") ? list(options.scroll) : []) {
+    const named = scrolled === "Pictures" ? "scroll" : `scroll${scrolled}`;
+    pid = await launch(root, look, `${scrolled}.md`, glass);
     try {
       await sleep(5000);
       await toFront(pid);
@@ -396,7 +410,7 @@ async function weighOne(kind, look, glass = "off") {
       const wheel = (dy, n) => must(`wheel ${dy} ${n} 16`);
       await wheel(-40, 5);
       await sleep(500);
-      result.scroll = await cost(pid, 0, async () => {
+      result[named] = await cost(pid, 0, async () => {
         for (let i = 0; i < 2; i++) {
           await wheel(-40, 240);
           await wheel(40, 80);
@@ -412,9 +426,9 @@ async function weighOne(kind, look, glass = "off") {
       await sleep(1500);
       const { block } = JSON.parse(readFileSync(placeFile(root), "utf8"));
       if (!(block > 4)) wrong.push(`the page didn't scroll (its top block is ${block})`);
-      result.scroll.block = block;
-      await picture(pid, "scrolled");
-      result.memoryWithPictures = await memory(pid);
+      result[named].block = block;
+      await picture(pid, `scrolled-${scrolled}`);
+      if (scrolled === "Pictures") result.memoryWithPictures = await memory(pid);
     } finally {
       await ask(`behind ${pid} none`);
       await quit(pid);
@@ -439,7 +453,8 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
     process.exit(130);
   });
 
-const results = { app: given, when: new Date().toISOString(), size: { app: round(Number(execFileSync("du", ["-sk", given], { encoding: "utf8" }).split("\t")[0]) / 1024, 2) } };
+const macOS = spawnSync("defaults", ["read", "-g", "AppleInterfaceStyle"], { encoding: "utf8" }).stdout.trim().toLowerCase() || "light";
+const results = { app: given, when: new Date().toISOString(), appearance: options.appearance ?? macOS, size: { app: round(Number(execFileSync("du", ["-sk", given], { encoding: "utf8" }).split("\t")[0]) / 1024, 2) } };
 try {
   execFileSync("ditto", [given, APP]);
   execFileSync("plutil", ["-replace", "CFBundleIdentifier", "-string", ID, path.join(APP, "Contents/Info.plist")]);

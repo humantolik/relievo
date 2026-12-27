@@ -1654,7 +1654,7 @@ mod tests {
     }
 
     /// The question "Keep earlier versions … in this folder?" got a no: nothing of the app's
-    /// is in the folder then, whoever changes a page (Gemini Neon's finding, 2026-12-26: the
+    /// is in the folder then, whoever changes a page (an outside reviewer's finding, 2026-12-26: the
     /// no hid the question, and the versions were kept all the same).
     #[test]
     fn a_no_to_the_folder_of_earlier_versions_leaves_none_there() {

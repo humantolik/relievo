@@ -6,13 +6,14 @@
 import { invoke } from "@tauri-apps/api/core";
 
 export const LOOKS = [
+  { id: "raised", name: "Raised", says: "Paper on a lit desk: cards, photos and pages stand up from it." },
   { id: "plain", name: "Plain", says: "The color is in the ink: titles, links, tasks." },
   { id: "colour", name: "Color", says: "Every page opens with a head in its color." },
 ] as const;
 
 export type Look = (typeof LOOKS)[number]["id"];
 
-export const DEFAULT_LOOK: Look = "plain";
+export const DEFAULT_LOOK: Look = "raised";
 
 /** The look kept in the settings; the default when none is, or one this app
  * doesn't know, or they can't be read. */

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { findCommands, type CommandId } from "./commands";
 
-const ALL: CommandId[] = ["new-page", "new-subpage", "rename", "duplicate", "move", "find", "dark-appearance", "light-appearance", "system-appearance", "plain-look", "colour-look", "settings", "sidebar", "trash", "empty-trash", "unused-files", "change-folder"];
+const ALL: CommandId[] = ["new-page", "new-subpage", "rename", "duplicate", "move", "find", "dark-appearance", "light-appearance", "system-appearance", "raised-look", "plain-look", "colour-look", "settings", "sidebar", "trash", "empty-trash", "unused-files", "change-folder"];
 const found = (typed: string, available = ALL, page: string | null = "План") => findCommands(available, typed, page).commands.map(({ title }) => title);
 
 test.each([
@@ -27,6 +27,9 @@ test.each([
   // "Look" is which of the two designs, but for the words anyone says of the dark.
   ["кольоровий вигляд", "Color Look"],
   ["color look", "Color Look"],
+  ["raised look", "Raised Look"],
+  ["об'ємний", "Raised Look"],
+  ["обʼємний", "Raised Look"],
   ["plain look", "Plain Look"],
   ["простий", "Plain Look"],
   ["налаштування", "Settings…"],

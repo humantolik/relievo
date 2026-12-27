@@ -3,7 +3,7 @@
 @media screen {
   ::highlight(relievo-find) {
     background-color: var(--mark);
-    color: var(--text); /* a link's blue is too dim on it in the dark look */
+    color: var(--on-mark, var(--text)); /* a link's blue is too dim on it in the dark look */
   }
 
   ::highlight(relievo-find-current) {

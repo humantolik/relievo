@@ -96,6 +96,8 @@ import { notKept, useAppearance } from "./ui/useAppearance";
 import { usePageWidth } from "./ui/usePageWidth";
 import { useTextSize } from "./ui/useTextSize";
 import { useGlass } from "./ui/useGlass";
+import { Wordmark } from "./ui/Wordmark";
+import { LOOKS } from "./lib/looks";
 import { useLessTransparency, useLook, useSectionHue } from "./ui/useLook";
 import { usePageHead, useSectionHues } from "./ui/usePageHead";
 import { useSidebar } from "./ui/useSidebar";
@@ -1889,7 +1891,7 @@ export default function App() {
       "dark-appearance",
       "light-appearance",
       ...(appearance === null ? [] : (["system-appearance"] as const)),
-      look === "plain" ? "colour-look" : "plain-look",
+      ...LOOKS.filter(({ id }) => id !== look).map(({ id }) => `${id}-look` as const),
       "text-larger",
       "text-smaller",
       ...(textSize === NORMAL_SIZE ? [] : (["text-normal"] as const)),
@@ -1932,6 +1934,8 @@ export default function App() {
       case "light-appearance":
       case "system-appearance":
         return sayNotKept(chooseLightOrDark(appearances[id]));
+      case "raised-look":
+        return sayNotKept(chooseLook("raised"));
       case "plain-look":
         return sayNotKept(chooseLook("plain"));
       case "colour-look":
@@ -1989,7 +1993,10 @@ export default function App() {
     return (
       <div className="app welcome">
         <div className="welcome-card">
-          <h1>Relievo</h1>
+          <h1>
+            <span className="unseen">Relievo</span>
+            <Wordmark />
+          </h1>
           <p>Your notes stay plain .md files in a folder you choose. Starting fresh? Make a new, empty folder in the next window.</p>
           <button type="button" className="primary" onClick={() => void changeWorkspace()}>
             Choose folder…

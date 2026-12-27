@@ -4,7 +4,7 @@ cover: "Lakes in June/_assets/cover.jpg"
 ---
 Five days, two trains and one very small boat. Ines brings the stove, I bring the maps.
 
-> [!card|blue]+ Before we go
+> [!card|red]+ Before we go
 > - [x] Book the cabin
 > - [x] Train tickets, there and back
 > - [ ] Ask about the boat

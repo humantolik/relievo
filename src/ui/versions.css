@@ -286,7 +286,8 @@
 .versions-dialog .version-page .version-block {
   margin: 4px 0;
   padding: 4px 10px;
-  border: 1px solid var(--card-line);
+  border: 1px solid;
+  border-color: var(--card-line);
   border-radius: var(--radius-small);
   background: var(--panel);
   box-shadow: var(--card-shadow);

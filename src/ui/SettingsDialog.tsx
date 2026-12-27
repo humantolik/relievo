@@ -29,13 +29,15 @@ function LookPicture({ look, hue }: { look: Look; hue: Hue }) {
         </span>
         <i className="look-line" />
         <i className="look-line short" />
-        <span className="look-task done">
-          <i className="look-box" />
-          <i className="look-line" />
-        </span>
-        <span className="look-task">
-          <i className="look-box" />
-          <i className="look-line short" />
+        <span className="look-card">
+          <span className="look-task done">
+            <i className="look-box" />
+            <i className="look-line" />
+          </span>
+          <span className="look-task">
+            <i className="look-box" />
+            <i className="look-line short" />
+          </span>
         </span>
       </span>
     </span>

@@ -8,7 +8,9 @@
 }
 
 .milkdown div.milkdown-image-block > .image-wrapper img {
-  border-radius: 14px;
+  border-radius: calc(var(--radius-block) + 2px);
+  background: var(--photo-paper);
+  box-shadow: var(--photo-shadow);
 }
 
 .milkdown span.milkdown-image-inline img {
@@ -97,9 +99,10 @@
   gap: 10px;
   margin: 8px 0;
   padding: 10px 14px;
-  border-radius: var(--radius);
-  border: 1px solid var(--card-line);
-  background: var(--card);
+  border-radius: var(--radius-block);
+  border: 1px solid;
+  border-color: var(--card-line);
+  background: var(--card-paint);
   box-shadow: var(--card-shadow);
   user-select: none;
 }
@@ -113,7 +116,7 @@
 }
 
 .milkdown .relievo-embed.selected {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--selected);
 }
 
 .milkdown .relievo-embed-icon {
@@ -209,7 +212,7 @@
 .milkdown div[data-missing-picture] > .image-wrapper,
 .milkdown span[data-missing-picture] {
   border: 1px dashed var(--faint);
-  border-radius: var(--radius);
+  border-radius: var(--radius-block);
   background: var(--panel);
   color: var(--muted);
   font-size: var(--size-ui);

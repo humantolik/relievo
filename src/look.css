@@ -1,13 +1,13 @@
 /* The look: every colour, size and font of the app, in one place. What each
    name is for, and the rules they keep, are in docs/look.md.
 
-   There are two looks, Plain and Colour, and one set of names. Plain is what
-   the names are; Colour gives some of them other values (`[data-look]`, on
-   <html>, ui/useLook.ts). No other stylesheet writes a colour of its own or
-   asks which look is on, so the two, light and dark, can't drift apart.
+   There are three looks, Raised, Plain and Colour, and one set of names. Plain is
+   what the names are; the other two give some of them other values (`[data-look]`,
+   on <html>, ui/useLook.ts). No other stylesheet writes a colour of its own or
+   asks which look is on, so the three, light and dark, can't drift apart.
 
    The names are worked out for <html> and again for any element that has a
-   `data-look` of its own (the two pictures in Settings). */
+   `data-look` of its own (the pictures in Settings). */
 
 /* --- A section's colour ------------------------------------------------------ */
 
@@ -21,6 +21,8 @@
      tone everywhere: 0, here. */
   --carries: 1;
   --hue-of: 262;
+  /* The hue of what has no section's colour. */
+  --hue-none: 262;
   --coloured: 0;
 }
 
@@ -78,7 +80,7 @@
   /* 1 with a colour to show, else 0. */
   --shows: calc(var(--coloured) * min(1, var(--carries) * 1000));
   --strength: calc(0.1 + 0.9 * var(--coloured) * var(--carries));
-  --hue: calc(var(--shows) * var(--hue-of) + (1 - var(--shows)) * 262);
+  --hue: calc(var(--shows) * var(--hue-of) + (1 - var(--shows)) * var(--hue-none));
   --sign: oklch(calc(var(--sign-light) - var(--through) * var(--sign-through)) calc(var(--sign-strong) * var(--strength)) var(--hue));
 }
 
@@ -109,6 +111,10 @@
   --glass-edge: rgb(255 255 255 / 0.55);
   --bg: oklch(0.996 calc(0.002 * var(--strength)) var(--hue));
   --card: oklch(0.975 calc(0.006 * var(--strength)) var(--hue));
+  /* How the sheet and a card are painted: in their own tone, or with light on it.
+     (`--bg` and `--card` stay one plain colour each: other colours are mixed into them.) */
+  --sheet: var(--bg);
+  --card-paint: var(--card);
   --popup: oklch(0.998 calc(0.002 * var(--strength)) var(--hue));
   --button: var(--popup);
   --panel: oklch(0.4 calc(0.03 * var(--strength)) var(--hue) / 0.06);
@@ -129,8 +135,18 @@
   --accent-hover: oklch(calc(0.36 + 0.11 * var(--shows)) calc(0.16 * var(--strength)) var(--hue));
   --done: var(--accent-fill);
   --on-accent: #ffffff;
+  /* The filled button: the answer the app would give. */
+  --button-fill: var(--accent-fill);
+  --button-fill-hover: var(--accent-hover);
+  --on-button-fill: var(--on-accent);
   --selection: oklch(0.6 calc(0.16 * var(--strength)) var(--hue) / 0.26);
   --focus: var(--accent-fill);
+  /* Around what is selected as a whole: it is seen on what the thing stands on. */
+  --selected: var(--accent-fill);
+  /* Beside the line that shows where a dragged block lands: it goes over anything. */
+  --drop-edge: transparent;
+  /* The three dots between two parts of a page. */
+  --divider: color-mix(in oklab, var(--accent-fill) 55%, var(--bg));
   /* Under a link that no colour tells from the text around it. */
   --link-line: oklch(0.4 0.01 262 / calc(0.45 * (1 - var(--shows))));
   --sign-light: 0.56;
@@ -148,6 +164,9 @@
   /* The same in the sidebar, where `--through` may show what is behind its row. */
   --on-chosen-through: color-mix(in oklab, var(--text) calc(var(--through) * 400%), var(--on-chosen));
   --chosen-focus: var(--focus);
+  /* The open page's row in the sidebar. */
+  --row: var(--chosen);
+  --row-shadow: none;
   /* How much of that ink a section's chip takes there. */
   --chosen-sign: 20%;
   /* The pages' icons in the sidebar: `inline-flex` shows them. */
@@ -172,19 +191,38 @@
   /* Depth. Three fixed shadows, and nothing that blurs what is behind it. */
   --sheet-shadow: 0 0 0 1px oklch(0.4 0.01 var(--hue) / 0.07), 0 2px 4px oklch(0.4 0.01 var(--hue) / 0.04), 0 18px 44px oklch(0.4 0.01 var(--hue) / 0.09);
   --card-shadow: 0 0 transparent;
-  --card-line: var(--border);
+  --card-line: var(--border); /* for all its sides, or for top, sides and bottom */
   --card-inset: 0px; /* what the line takes from the room inside a card */
   /* A subpage's card is its page in small: what is behind its name, and the
      name's ink, as the page's own head has them. */
   --card-head: none;
   --card-head-ink: var(--title);
+  --card-head-mark: var(--mark); /* what ⌘F found in the name, and the letters on that */
+  --card-head-on-mark: var(--text);
   --card-head-room: 3px; /* under the name, inside what is behind it */
   --card-head-after: 0px; /* from there to the first line */
   --popup-shadow: 0 0 0 1px oklch(0.4 calc(0.08 * var(--strength)) var(--hue) / 0.1), 0 10px 30px oklch(0.3 calc(0.08 * var(--strength)) var(--hue) / 0.16);
   --dialog-shadow: 0 0 0 1px oklch(0.4 calc(0.08 * var(--strength)) var(--hue) / 0.1), 0 24px 70px oklch(0.25 calc(0.06 * var(--strength)) var(--hue) / 0.28);
   --scrim: oklch(0.25 calc(0.03 * var(--strength)) var(--hue) / 0.26);
+  --title-shadow: none;
+  --photo-shadow: none;
+  --photo-paper: transparent; /* behind a photo one can see through */
+
+  /* A card with a colour, where a look fills it with the colour itself: whole
+     backgrounds. Without them it is tinted (`--tint-card`). */
+  --deep-blue: initial;
+  --deep-green: initial;
+  --deep-amber: initial;
+  --deep-red: initial;
+  --deep-purple: initial;
+  --deep-gray: initial;
+  --deep-edge: initial;
+  --deep-shadow: none;
+  --deep-focus: #ffffff;
+  --on-deep: initial;
 
   /* A task's box, and what stands in one that is under way. */
+  --task-open: none;
   --task: 1.125em;
   --task-corner: 0.36em;
   --half-wide: 0.27em;
@@ -211,6 +249,8 @@
   --tint-under-block: var(--bg);
   --tint-under-card: var(--card);
   --tint-under-edge: var(--bg);
+  /* How much of it is in what is drawn in it (a chevron, an icon); the rest is the text's. */
+  --tint-ink: 80%;
 
   /* Notices */
   --warning-bg: #fff6e0;
@@ -237,6 +277,27 @@
   --viewer-text: #ffffff;
   --viewer-muted: #c9c9ce;
   --viewer-panel: #2a2a2e;
+
+  /* The page's inks once more, for what has a ground of its own on a filled card. */
+  --ink-text: var(--text);
+  --ink-title: var(--title);
+  --ink-accent: var(--accent);
+  --ink-muted: var(--muted);
+  --ink-faint: var(--faint);
+  --ink-accent-fill: var(--accent-fill);
+  --ink-on-accent: var(--on-accent);
+  --ink-danger: var(--danger);
+  --ink-focus: var(--focus);
+  --ink-selection: var(--selection);
+  --ink-panel: var(--panel);
+  --ink-hover: var(--hover);
+  --ink-active: var(--active);
+  --ink-border: var(--border);
+  --ink-link-line: var(--link-line);
+  --ink-task-open: var(--task-open);
+  --ink-selected: var(--selected);
+  --ink-divider: var(--divider);
+  --ink-mark: var(--mark);
 }
 
 /* --- Colour ------------------------------------------------------------------- */
@@ -281,6 +342,8 @@
   --card-inset: 1px;
   --card-head: linear-gradient(150deg, var(--band-from), var(--band-to));
   --card-head-ink: #ffffff;
+  --card-head-mark: #ffe9a6;
+  --card-head-on-mark: #211f1c;
   --card-head-room: 11px;
   --card-head-after: 10px;
 
@@ -290,6 +353,81 @@
   --half-tall: 0.56em;
   --half-corner: 50%;
   --half-left: 0em;
+}
+
+/* --- Raised -------------------------------------------------------------------- */
+
+/* Warm paper on a desk that light falls on through blinds. What is on the page stands
+   up from it: cards, subpages, link cards and photos, each with one shadow; where a card
+   is darker than white, its upper edge is lit. (One shadow: every shape in it, a sharp
+   line too, is painted again with each part of a page that comes into sight. So the
+   edges are the border's: docs/look.md, "What it costs".) A card with a colour is that
+   colour, read in white. On paper it is Plain. */
+@media screen {
+  [data-look="raised"] {
+    --carries: 0.35;
+    --hue-none: 75;
+    --sign-light: 0.52;
+    --sign-strong: 0.36;
+
+    --desk: oklch(0.885 0.014 82);
+    --lit: oklch(0.93 0.014 82);
+    /* The light through the blinds. It comes in under `--lit`, which the title bar has
+       and the strip Back and Forward stand on, and lies across the window: the sidebar
+       and the pane each paint their part of one picture as wide as the window. (`border-box`:
+       a scroll bar takes room from the pane, and the light doesn't move for it.) */
+    --beams-from: 44px;
+    --beams-whole: 210px;
+    --beams: linear-gradient(112deg, transparent 18%, rgb(255 252 244 / 0.5) 25%, rgb(255 252 244 / 0.56) 30%, transparent 37%, transparent 45%, rgb(255 252 244 / 0.4) 51%, rgb(255 252 244 / 0.46) 56%, transparent 62%, transparent 72%, rgb(255 252 244 / 0.28) 78%, transparent 84%);
+    --beams-in: linear-gradient(180deg, var(--lit) var(--beams-from), transparent var(--beams-whole));
+    --beams-side: var(--beams-in), var(--beams) 0 0 / 100vw 100% no-repeat;
+    --window: var(--beams-in), var(--beams) right 0 top 0 / 100vw 100% no-repeat border-box, linear-gradient(180deg, var(--lit), var(--desk) var(--lit-down-to)) var(--desk);
+    --sidebar-bg: var(--beams-side), linear-gradient(180deg, color-mix(in oklch, var(--lit) var(--veil), transparent), color-mix(in oklch, var(--desk) var(--veil), transparent) var(--lit-down-to));
+    /* The light is on the top of the sheet, and painted there alone; the rest of it,
+       however long, is `--bg`. */
+    --bg: #f4f0e8;
+    --sheet: linear-gradient(172deg, #fdfbf7, var(--bg) 620px) 0 0 / 100% 640px no-repeat var(--bg);
+    --card: #fbf9f4;
+    --card-paint: linear-gradient(170deg, #ffffff, #f7f4ed) border-box var(--card);
+    --popup: #fcfaf6;
+    --button: #fffefb;
+    --panel: rgb(84 64 30 / 0.07);
+    --code-bg: #eae4d9;
+    --code-comment: #56616b;
+    --hover: rgb(84 64 30 / 0.08);
+    --active: rgb(84 64 30 / 0.13);
+
+    --text: #211f1c;
+    --muted: #5b5449;
+    --faint: #7f766a;
+    --border: #ddd6ca;
+    --title: #1b1a18;
+    /* Colour is on what one touches: a tick, a bullet, a card. Everything else is ink. */
+    --accent-fill: #cf2a4a;
+    --accent-hover: #b72040;
+    --drop-edge: #ffffff;
+    --link-line: rgb(84 64 30 / 0.45);
+    --selection: rgb(232 142 96 / 0.46);
+    /* (Red would say that the answer deletes something.) */
+    --button-fill: #262421;
+    --button-fill-hover: #3b3833;
+    --on-button-fill: #ffffff;
+
+    --row: linear-gradient(170deg, #ffffff, #f7f4ed) var(--card);
+    --row-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgb(60 45 25 / 0.17), 0 5px 9px -3px rgb(60 45 25 / 0.2);
+
+    --sheet-shadow: 0 0 0 1px rgb(90 70 40 / 0.09), 0 28px 46px -12px rgb(90 70 40 / 0.38);
+    --card-line: rgb(60 45 25 / 0.11);
+    --card-inset: 1px;
+    --card-shadow: 0 12px 19px -6px rgb(60 45 25 / 0.36);
+    --photo-shadow: 0 12px 19px -6px rgb(60 45 25 / 0.44);
+    --photo-paper: var(--card);
+    --title-shadow: 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 1px rgb(60 45 25 / 0.1), 0 6px 9px rgb(60 45 25 / 0.17);
+
+    --tint-ink: 70%;
+    --task-corner: 0.32em;
+    --task-open: rgb(255 255 255 / 0.6);
+  }
 }
 
 /* --- Dark, when macOS is ------------------------------------------------------- */
@@ -386,6 +524,159 @@
     --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.35);
     --sign-light: 0.76;
   }
+
+  [data-look="raised"] {
+    --hue-none: 75;
+    --sign-light: 0.76;
+    --sign-strong: 0.3;
+
+    --desk: #0e0e0d;
+    --lit: #181715;
+    --beams: linear-gradient(112deg, transparent 18%, rgb(255 244 230 / 0.085) 25%, rgb(255 244 230 / 0.1) 30%, transparent 37%, transparent 45%, rgb(255 244 230 / 0.065) 51%, rgb(255 244 230 / 0.075) 56%, transparent 62%, transparent 72%, rgb(255 244 230 / 0.04) 78%, transparent 84%);
+    --bg: #201f1d;
+    --sheet: linear-gradient(172deg, #2d2c29, var(--bg) 620px) 0 0 / 100% 640px no-repeat var(--bg);
+    --card: #353430;
+    --card-paint: linear-gradient(170deg, #3d3c39, #302f2c) border-box var(--card);
+    --popup: #2f2e2b;
+    --button: #3d3b37;
+    --panel: rgb(255 244 225 / 0.08);
+    --code-bg: #171614;
+    --hover: rgb(255 244 225 / 0.08);
+    --active: rgb(255 244 225 / 0.14);
+
+    --text: #efebe3;
+    --muted: #b8b1a4;
+    --faint: #8f887c;
+    --border: #3f3d38;
+    --title: #f6f3ec;
+    --accent-fill: #f47a91;
+    --accent-hover: #f897aa;
+    --danger: #ff8a80;
+    --on-accent: #26090f;
+    --link-line: rgb(255 244 225 / 0.45);
+    --selection: rgb(232 122 96 / 0.36);
+    --button-fill: #f1ede5;
+    --button-fill-hover: #ffffff;
+    --on-button-fill: #1b1a18;
+
+    --row: linear-gradient(170deg, #3d3c39, #302f2c) var(--card);
+    --row-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.5), 0 5px 9px -3px rgb(0 0 0 / 0.5);
+
+    --sheet-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.15), 0 0 0 1px rgb(0 0 0 / 0.5), 0 28px 46px -10px rgb(0 0 0 / 0.8);
+    --card-line: rgb(255 255 255 / 0.17) rgb(255 255 255 / 0.03) rgb(0 0 0 / 0.5);
+    --card-shadow: 0 12px 19px -6px rgb(0 0 0 / 0.7);
+    --photo-shadow: 0 12px 19px -6px rgb(0 0 0 / 0.7);
+    --title-shadow: 0 2px 2px rgb(0 0 0 / 0.5), 0 7px 11px rgb(0 0 0 / 0.42);
+    --tint-ink: 85%;
+    --task-open: rgb(0 0 0 / 0.16);
+  }
+}
+
+/* A card with a colour, in Raised: the colour itself, lit from its corner, the same in
+   the dark. Every point of each holds white words at 4.5 : 1 (look.browser.test.tsx
+   measures them). Red runs as the app's icon does: amber, red, violet. Not on paper and
+   not under more contrast: there it is tinted, as in the other two. */
+@media screen and (not (prefers-contrast: more)) {
+  [data-look="raised"] {
+    --deep-blue: linear-gradient(140deg, #0a71c4, #2a5be0 52%, #4540cf) border-box #2a5be0;
+    --deep-green: linear-gradient(140deg, #0a8042, #07795a 52%, #0b626c) border-box #07795a;
+    --deep-amber: linear-gradient(140deg, #b05805, #ab4a10 52%, #8f3020) border-box #ab4a10;
+    --deep-red: linear-gradient(140deg, #c04c08, #d5284a 46%, #8b3bd2) border-box #d5284a;
+    --deep-purple: linear-gradient(140deg, #8b46dd, #7340d6 52%, #4a3bc2) border-box #7340d6;
+    --deep-gray: linear-gradient(140deg, #6a6f78, #555a63 52%, #41454d) border-box #555a63;
+    --deep-edge: rgb(255 255 255 / 0.4) rgb(255 255 255 / 0.05) rgb(0 0 0 / 0.24);
+    --deep-shadow: 0 13px 20px -6px rgb(50 25 30 / 0.5);
+  }
+
+  /* What is read on it. (The second: the card in Settings' small picture.) */
+  [data-look="raised"] .callout[data-callout="card"]:is([data-callout-metadata="blue" i], [data-callout-metadata="green" i], [data-callout-metadata="amber" i], [data-callout-metadata="red" i], [data-callout-metadata="purple" i], [data-callout-metadata="gray" i]),
+  [data-look="raised"] > .look-sheet > .look-card {
+    --on-deep: #ffffff;
+    --text: #ffffff;
+    --title: #ffffff;
+    --accent: #ffffff;
+    --muted: rgb(255 255 255 / 0.97);
+    --faint: rgb(255 255 255 / 0.74);
+    --accent-fill: #ffffff;
+    --done: #ffffff;
+    --on-accent: color-mix(in oklab, var(--callout-color) 72%, black);
+    --danger: #ffffff;
+    --focus: var(--deep-focus);
+    --selection: rgb(20 8 14 / 0.36);
+    --panel: rgb(20 8 14 / 0.16);
+    --hover: rgb(20 8 14 / 0.18);
+    --active: rgb(20 8 14 / 0.2);
+    --border: rgb(255 255 255 / 0.32);
+    --link-line: rgb(255 255 255 / 0.6);
+    --task-open: rgb(255 255 255 / 0.2);
+    --divider: rgb(255 255 255 / 0.74);
+    --photo-paper: transparent;
+    /* The highlighter, and what ⌘F found: a whole yellow, with dark words. */
+    --mark: #ffe9a6;
+    --on-mark: #211f1c;
+
+    /* The ring around what is selected is outside it, on what it stands on: so white for
+       what is in the card, and not for the card itself. */
+    & > * {
+      --selected: #ffffff;
+    }
+  }
+
+  /* What has a ground of its own in it is read as it is anywhere else. A new thing with
+     one belongs in this list, and says `color` and `caret-color: var(--text)` itself:
+     both are inherited as the colours they were (callouts/view.css). */
+  [data-look="raised"] .callout[data-callout="card"]:is([data-callout-metadata="blue" i], [data-callout-metadata="green" i], [data-callout-metadata="amber" i], [data-callout-metadata="red" i], [data-callout-metadata="purple" i], [data-callout-metadata="gray" i])
+    :is(
+      .callout[data-callout="card"]:not([data-callout-metadata="blue" i], [data-callout-metadata="green" i], [data-callout-metadata="amber" i], [data-callout-metadata="red" i], [data-callout-metadata="purple" i], [data-callout-metadata="gray" i]),
+      .callout[data-callout="block"],
+      .subpage-card:not(.subpage-card-missing, .subpage-card-ambiguous),
+      .relievo-embed,
+      .milkdown-code-block,
+      .image-edit,
+      .subpage-card-actions button,
+      .button-group,
+      .callout-layout-button,
+      .callout-layout-button ~ .callout-menu-button
+    ) {
+    --on-deep: initial;
+    --text: var(--ink-text);
+    --title: var(--ink-title);
+    --accent: var(--ink-accent);
+    --muted: var(--ink-muted);
+    --faint: var(--ink-faint);
+    --accent-fill: var(--ink-accent-fill);
+    --done: var(--ink-accent-fill);
+    --on-accent: var(--ink-on-accent);
+    --danger: var(--ink-danger);
+    --focus: var(--ink-focus);
+    --selection: var(--ink-selection);
+    --panel: var(--ink-panel);
+    --hover: var(--ink-hover);
+    --active: var(--ink-active);
+    --border: var(--ink-border);
+    --link-line: var(--ink-link-line);
+    --task-open: var(--ink-task-open);
+    --divider: var(--ink-divider);
+    --mark: var(--ink-mark);
+    --on-mark: initial;
+
+    & > * {
+      --selected: var(--ink-selected);
+    }
+  }
+
+  /* What stands in the highlighter's yellow. */
+  [data-look="raised"] .callout[data-callout="card"]:is([data-callout-metadata="blue" i], [data-callout-metadata="green" i], [data-callout-metadata="amber" i], [data-callout-metadata="red" i], [data-callout-metadata="purple" i], [data-callout-metadata="gray" i]) mark {
+    --text: var(--on-mark, var(--ink-text));
+    --accent: var(--on-mark, var(--ink-accent));
+  }
+}
+
+/* (On a dark page the warm shade of the light one was lighter than the page.) */
+@media screen and (prefers-color-scheme: dark) and (not (prefers-contrast: more)) {
+  [data-look="raised"] {
+    --deep-shadow: 0 13px 20px -6px rgb(0 0 0 / 0.72);
+  }
 }
 
 /* --- What the person asked macOS for -------------------------------------------- */
@@ -406,6 +697,16 @@
     --sheet-shadow: 0 0 0 1px var(--border);
     --popup-shadow: 0 0 0 1px var(--border);
     --dialog-shadow: 0 0 0 1px var(--border);
+    --beams: none;
+    --beams-in: none;
+    --sheet: var(--bg);
+    --card-paint: var(--card);
+    --row: var(--chosen);
+    --row-shadow: none;
+    --title-shadow: none;
+    --photo-shadow: none;
+    --photo-paper: transparent;
+    --task-open: none;
     --head-path: var(--head-ink);
     --head-muted: var(--head-ink);
   }
@@ -436,6 +737,8 @@
     --head: none;
     --card-head: none;
     --card-head-ink: var(--title);
+    --card-head-mark: var(--mark);
+    --card-head-on-mark: var(--text);
     --card-head-room: 3px;
     --card-head-after: 0px;
     --head-ink: var(--title);
@@ -455,9 +758,16 @@
   --focus: transparent;
   --chosen-focus: transparent;
   --head-focus: transparent;
+  --deep-focus: transparent;
 }
 
-/* --- Room and type: the same in both looks ---------------------------------------- */
+/* Where the wallpaper shows in the sidebar (docs/look.md, "Glass"), no light of ours
+   lies over it. */
+:root:is([data-glass], [data-still]) {
+  --beams-side: none;
+}
+
+/* --- Room and type: the same in every look ---------------------------------------- */
 
 :root {
   /* The page's column, and what is left and right of it: left is where a block's
@@ -473,6 +783,9 @@
   --radius: 12px;
   --radius-small: 7px;
   --radius-sheet: 22px;
+  /* What stands on the page: a block, a table, a photo; code and a subpage's card are
+     2 px rounder. */
+  --radius-block: 12px;
 
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   --font-code: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
@@ -488,6 +801,14 @@
   --size-heading-3: calc(var(--size-text) * 1.0625); /* 17 px */
 }
 
+/* Thick paper has larger corners. */
+@media screen {
+  [data-look="raised"] {
+    --radius-block: 16px;
+    --radius-sheet: 28px;
+  }
+}
+
 /* Next to another window: less room around the text, not less text. */
 @media (max-width: 900px) {
   :root {
@@ -495,6 +816,10 @@
     --page-left: 44px;
     --page-right: 24px;
     --around: 8px;
+  }
+
+  :root,
+  [data-look="raised"] {
     --radius-sheet: 18px;
   }
 
